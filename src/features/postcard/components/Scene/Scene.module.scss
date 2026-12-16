@@ -120,6 +120,10 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
   }
 }
 
+// The scene has scrolled out of view by about 70% of a screen, so the travel completes over that distance rather than
+// a full screen. Keep in step with PARALLAX_RANGE in lib/parallax.ts.
+$parallax-range: 70vh;
+
 @keyframes plate-rise {
   from {
     transform: translate3d(0, 0, 0);
@@ -141,15 +145,19 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  // The individual `translate` composes with the scroll animation's `transform`, so layers separate as the card tilts.
   .scene :global(.plate) {
     will-change: transform;
+    translate: calc(var(--tilt-x, 0) * var(--depth) * var(--hover-travel) * -1)
+      calc(var(--tilt-y, 0) * var(--depth) * var(--hover-travel) * -1);
+    transition: translate $duration-fast $ease-out;
   }
 
   @supports (animation-timeline: scroll()) {
     .scene :global(.plate) {
       animation: plate-rise linear both;
       animation-timeline: scroll(root block);
-      animation-range: 0 100vh;
+      animation-range: 0 $parallax-range;
     }
 
     .scene :global(.plate--glow) {
@@ -157,7 +165,7 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
         plate-rise linear both,
         breathe $duration-breathe $ease-in-out infinite alternate;
       animation-timeline: scroll(root block), auto;
-      animation-range: 0 100vh, normal;
+      animation-range: 0 $parallax-range, normal;
     }
   }
 

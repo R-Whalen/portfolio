@@ -128,12 +128,14 @@
   --nav-keyline-lit: var(--color-border);
   --poster-max: 1640px;
   --poster-pad: clamp(0.625rem, 0.3rem + 1.1vw, 1.25rem);
-  /* Parallax depth per plate (handover §7): fraction of the plate's height it rises over one screen of scroll. */
-  --depth-sky: 0.05;
+  /* Parallax depth per plate: share of --parallax-travel it rises over --parallax-range of scroll. The sky is nearly
+     still so the foreground carries the motion. The same depths scale the pointer shift (--hover-travel). */
+  --depth-sky: 0.03;
   --depth-distance: 0.15;
-  --depth-mid: 0.35;
-  --depth-fore: 0.6;
-  --parallax-travel: -30%;
+  --depth-mid: 0.45;
+  --depth-fore: 1;
+  --parallax-travel: -32%;
+  --hover-travel: 2%;
 }
 
 :root[data-theme="light"] {
