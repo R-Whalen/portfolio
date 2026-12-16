@@ -1,0 +1,20 @@
+@use 'index' as *;
+@use '../../styles/section' as s;
+
+.section {
+  @include s.section;
+  border-top: 0;
+}
+
+.copy {
+  max-width: $measure;
+  display: grid;
+  gap: $space-4;
+  color: $color-text-muted;
+}
+
+.lead {
+  font-size: $text-md;
+  line-height: 1.4;
+  color: $color-text;
+}

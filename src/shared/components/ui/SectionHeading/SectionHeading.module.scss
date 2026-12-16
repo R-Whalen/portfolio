@@ -1,0 +1,12 @@
+@use 'index' as *;
+
+.heading {
+  font-size: $text-lg;
+  font-weight: 500;
+  line-height: 1.2;
+  color: $color-text;
+}
+
+.slashes {
+  color: $color-text-subtle;
+}

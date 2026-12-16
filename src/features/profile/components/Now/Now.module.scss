@@ -1,0 +1,24 @@
+@use 'index' as *;
+@use '../../styles/section' as s;
+
+.section {
+  @include s.section;
+  padding-block: $space-7;
+
+  @include bp(lg) {
+    padding-block: $space-7;
+  }
+}
+
+.copy {
+  max-width: $measure;
+  display: grid;
+  gap: $space-3;
+  padding-inline-start: $space-4;
+  border-inline-start: $keyline-width solid $color-keyline;
+  color: $color-text-muted;
+}
+
+.print {
+  @include s.print-line;
+}

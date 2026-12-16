@@ -1,0 +1,51 @@
+@use 'index' as *;
+@use '../../styles/section' as s;
+
+.section {
+  @include s.section;
+}
+
+.stories {
+  display: grid;
+  gap: $space-7;
+}
+
+.story {
+  display: grid;
+  gap: $space-3;
+  max-width: $measure;
+
+  &:first-child {
+    max-width: none;
+    padding: $space-5;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-print;
+
+    .body {
+      max-width: $measure;
+    }
+
+    .title {
+      font-size: $text-lg;
+    }
+  }
+}
+
+.title {
+  font-size: $text-md;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.print {
+  @include s.print-line;
+}
+
+.body {
+  color: $color-text-muted;
+}
+
+.link {
+  @include s.link;
+}

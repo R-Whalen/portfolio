@@ -1,0 +1,6 @@
+export { Hello } from './components/Hello/Hello'
+export { Beliefs } from './components/Beliefs/Beliefs'
+export { Now } from './components/Now/Now'
+export { Work } from './components/Work/Work'
+export { Timeline } from './components/Timeline/Timeline'
+export { Contact } from './components/Contact/Contact'
