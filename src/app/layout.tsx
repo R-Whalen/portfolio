@@ -3,6 +3,7 @@ import { Jost } from 'next/font/google'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Analytics } from '@vercel/analytics/next'
 import '@/styles/globals.scss'
+import { site } from '@/config/site'
 import { ThemeToggle, themeScript } from '@/features/theme'
 import { SiteFooter, SiteHeader, SkipLink } from '@/shared/components/layout'
 import { BuildInfo } from '@/shared/components/BuildInfo/BuildInfo'
@@ -15,13 +16,29 @@ const jost = Jost({
   variable: '--font-body',
 })
 
+const description = 'Software engineer in Liverpool. Fast, well-made things for the web, from the front end down.'
+
 export const metadata: Metadata = {
-  // TODO: add metadataBase once the production domain is decided.
+  metadataBase: new URL(site.url),
   title: {
-    default: 'Robert Whalen',
+    default: 'Robert Whalen, software engineer in Liverpool',
     template: '%s | Robert Whalen',
   },
-  description: 'Portfolio of Robert Whalen.',
+  description,
+  alternates: { canonical: './' },
+  openGraph: {
+    type: 'website',
+    siteName: site.name,
+    locale: 'en_GB',
+    title: 'Robert Whalen, software engineer in Liverpool',
+    description,
+    url: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Robert Whalen, software engineer in Liverpool',
+    description,
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
