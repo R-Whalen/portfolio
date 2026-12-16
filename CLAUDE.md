@@ -17,6 +17,7 @@ npm run dev     # local dev server (http://localhost:3000)
 npm run build   # production build — run before finishing any change
 npm run start   # serve the production build
 npm run lint    # ESLint (flat config, eslint-config-next)
+python -I scripts/scene/build_scene.py   # regenerate the postcard scene plates (src/features/postcard/components/Scene/plates)
 ```
 
 ## Stack

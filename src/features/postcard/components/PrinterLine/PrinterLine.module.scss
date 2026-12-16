@@ -1,0 +1,26 @@
+@use 'index' as *;
+
+.printer {
+  font-size: $text-xs;
+  color: $color-text-subtle;
+  letter-spacing: $tracking-label;
+  line-height: 1.5;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+
+  @include bp(md) {
+    text-align: right;
+  }
+}
+
+.lit {
+  opacity: 0;
+
+  &[data-ready='true'] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity $duration-base $ease-out;
+  }
+}

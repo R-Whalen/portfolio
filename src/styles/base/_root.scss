@@ -59,6 +59,12 @@
   --scene-sand-wet: #66454A;
   --scene-halo-opacity: 1;
   --scene-star-opacity: 0.75;
+  /* Dusk art (setting sun, its glints) shows in dark; morning art (higher sun, fanned rays) shows in light. */
+  --scene-dusk-opacity: 1;
+  --scene-morning-opacity: 0;
+  --scene-morning-sun: #FFF1C2;
+  --scene-ray: #FFF8E4;
+  --scene-ray-opacity: 0.42;
 
   /* ── Semantic ───────────────────────────────────────────────────── */
   --color-bg: var(--ink-950);
@@ -188,4 +194,6 @@
   --scene-sand-wet: #CDAE7B;
   --scene-halo-opacity: 0;
   --scene-star-opacity: 0;
+  --scene-dusk-opacity: 0;
+  --scene-morning-opacity: 1;
 }

@@ -1,0 +1,49 @@
+@use 'index' as *;
+
+.postmark {
+  width: 6rem;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  flex: none;
+  overflow: visible;
+  color: $color-text-subtle;
+  transform: rotate(-8deg);
+  font-family: $font-sans;
+  font-weight: 500;
+
+  @include bp(md) {
+    width: 9rem;
+  }
+
+  @include bp(lg) {
+    width: 12.5rem;
+  }
+}
+
+.ring,
+.waves {
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.arc,
+.date,
+.year {
+  fill: currentColor;
+}
+
+.arc {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+}
+
+.date {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.year {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,173 @@
+@use 'index' as *;
+@use '../../styles/paper' as *;
+
+$fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills-dark, sea, sea-glint, ink, lh,
+  lh-shade, stone, stone-shade, glass, rock, rock-shade, fort, fort-shade, sand, sand-wet;
+
+.scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  border: $keyline-width solid $color-keyline;
+  border-radius: $radius-art;
+
+  &::after {
+    @include grain(0.16);
+    z-index: 1;
+  }
+}
+
+.set {
+  position: absolute;
+  inset: 0;
+}
+
+.mobile {
+  display: none;
+}
+
+// The portrait set only when the plate is properly tall. Near-square plates (tablets) keep the desktop
+// composition, anchored bottom-right, and crop it from the left.
+@container (aspect-ratio < 0.8) {
+  .desktop {
+    display: none;
+  }
+
+  .mobile {
+    display: block;
+  }
+}
+
+.scene {
+  :global(.plate) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    display: block;
+  }
+
+  :global(.plate--sky) {
+    --depth: var(--depth-sky);
+  }
+
+  :global(.plate--distance) {
+    --depth: var(--depth-distance);
+  }
+
+  :global(.plate--mid),
+  :global(.plate--glow) {
+    --depth: var(--depth-mid);
+  }
+
+  :global(.plate--fore) {
+    --depth: var(--depth-fore);
+  }
+
+  @each $name in $fills {
+    :global(.p-#{$name}) {
+      fill: var(--scene-#{$name});
+    }
+  }
+
+  :global(.p-star) {
+    fill: var(--scene-star);
+    opacity: var(--scene-star-opacity);
+  }
+
+  :global(.p-sun) {
+    fill: var(--scene-sun);
+    opacity: var(--scene-dusk-opacity);
+  }
+
+  :global(.p-sun-glint) {
+    fill: var(--scene-sun-glint);
+    opacity: var(--scene-dusk-opacity);
+  }
+
+  :global(.p-morning-sun) {
+    fill: var(--scene-morning-sun);
+    opacity: var(--scene-morning-opacity);
+  }
+
+  :global(.p-ray) {
+    fill: var(--scene-ray);
+    opacity: calc(var(--scene-ray-opacity) * var(--scene-morning-opacity));
+  }
+
+  :global(.p-ray-ring) {
+    fill: var(--scene-ray);
+    opacity: calc(var(--scene-ray-opacity) * 0.7 * var(--scene-morning-opacity));
+  }
+
+  :global(.p-halo) {
+    fill: var(--scene-halo);
+  }
+
+  :global(.halo) {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1));
+  }
+
+  :global(.s-hills-dark) {
+    stroke: var(--scene-hills-dark);
+  }
+
+  :global(.s-ink) {
+    stroke: var(--scene-ink);
+  }
+}
+
+@keyframes plate-rise {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, calc(var(--parallax-travel) * var(--depth)), 0);
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene :global(.plate) {
+    will-change: transform;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .scene :global(.plate) {
+      animation: plate-rise linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+
+    .scene :global(.plate--glow) {
+      animation:
+        plate-rise linear both,
+        breathe $duration-breathe $ease-in-out infinite alternate;
+      animation-timeline: scroll(root block), auto;
+      animation-range: 0 100vh, normal;
+    }
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    .scene :global(.plate) {
+      transform: translate3d(0, calc(var(--parallax-travel) * var(--depth) * var(--scroll-p, 0)), 0);
+    }
+
+    .scene :global(.plate--glow) {
+      animation: breathe $duration-breathe $ease-in-out infinite alternate;
+    }
+  }
+}

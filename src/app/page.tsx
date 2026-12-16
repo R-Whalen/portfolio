@@ -1,10 +1,5 @@
-import styles from './page.module.scss'
+import { Postcard } from '@/features/postcard'
 
 export default function Home() {
-  return (
-    <div className={styles.main}>
-      <h1 className={styles.title}>Robert Whalen</h1>
-      <p className={styles.lede}>Software engineer in Liverpool. The full site is on its way.</p>
-    </div>
-  )
+  return <Postcard />
 }
