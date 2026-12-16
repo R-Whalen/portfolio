@@ -30,20 +30,43 @@ npm run lint    # ESLint (flat config, eslint-config-next)
 
 ```
 src/
-  app/                 App Router routes (layout.tsx, page.tsx, route folders)
-  components/<Name>/<Name>.tsx + <Name>.module.scss
-  data/                Content as typed TS modules (create when needed)
-  lib/                 Server/shared helpers (build-info.ts)
-  styles/              _variables.scss (tokens), _mixins.scss, _index.scss (barrel), globals.scss
+  app/                 ROUTING ONLY: layout, pages, metadata files, route handlers. Thin.
+  features/<name>/     One folder per capability: components/<Name>/<Name>.tsx + .module.scss,
+                       hooks/, lib/, types.ts, index.ts (public client-safe API), server.ts if needed
+  shared/
+    components/layout/ SiteHeader, SiteFooter, SkipLink
+    components/ui/     Placeholder, TextLink, SectionHeading ...
+    components/BuildInfo/
+    lib/               Helpers (build-info.ts)
+    hooks/
+  config/site.ts       Name, URL, email, social links, nav items, CV path
+  data/                Content as typed TS modules
+  styles/              Sass loadPaths root
+    _index.scss        Single entry for modules: @use 'index' as *; (forwards abstracts, no CSS)
+    abstracts/         _tokens (SCSS aliases of CSS vars), _breakpoints, _mixins; emit no CSS
+    base/              _root (token CSS vars, dark + light), _reset, _utilities
+    globals.scss       The only global stylesheet, imported once in app/layout.tsx
 public/                Static assets
 release-notes/         One file per version
 scripts/               validate-release.mjs
+design/                Untracked, gitignored proof-of-concepts. Never stage.
+```
+
+Project map:
+
+```
+Router:      App Router in src/app
+Aliases:     @/* -> src/*
+Layers:      app -> features -> shared (enforced by ESLint no-restricted-imports); config and data usable by all
+Features:    import via @/features/<name> (or @/features/<name>/server), never deep paths
+Naming:      PascalCase components, camelCase hooks/utils, kebab-case routes and feature folders
+Exports:     named; default only where Next requires (page, layout, route files)
 ```
 
 ## Code style
 
 - One folder per component holding `Component.tsx` and `Component.module.scss`.
-- SCSS modules start with `@use 'index' as *;` (`src/styles` is a Sass `loadPaths` entry in `next.config.mjs`; the `@/` alias doesn't work for Sass under Turbopack). Use tokens (`$color-*`, `$space-*`, `$text-*`, `$duration-*`) and breakpoint mixins (`bp`, `bp-max`, `bp-between`) instead of hard-coded values.
+- SCSS modules start with `@use 'index' as *;` (`src/styles` is a Sass `loadPaths` entry in `next.config.mjs`; the `@/` alias doesn't work for Sass under Turbopack). Use the alias tokens (`$color-*`, `$space-*`, `$text-*`, `$radius-*`, `$duration-*`, `$ease-*`, `$z-*`) and breakpoint mixins (`bp`, `bp-max`, `bp-between`) instead of hard-coded values. Token values live once, as CSS custom properties in `styles/base/_root.scss`.
 - Default to Server Components. Add `'use client'` only when a component needs interactivity.
 - Use `next/image` for images, with sensible `sizes`.
 - British English in user-facing copy.
