@@ -134,14 +134,140 @@ $parallax-range: 70vh;
   }
 }
 
-@keyframes breathe {
+@keyframes slide {
+  to {
+    transform: translateX(var(--reach));
+  }
+}
+
+@keyframes glint {
   from {
-    opacity: 0.55;
+    opacity: 1;
+    transform: translateX(0);
   }
 
   to {
-    opacity: 1;
+    opacity: 0.4;
+    transform: translateX(var(--reach));
   }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes twinkle {
+  to {
+    opacity: calc(var(--scene-star-opacity) * 0.35);
+  }
+}
+
+// Orthographic turn of a beam about the tower: its projected length follows cos(angle), so the wedge shortens to
+// nothing facing the viewer (25%), reappears mirrored, and shortens again facing away (75%).
+@keyframes beam-sweep {
+  0% {
+    transform: scaleX(1);
+    animation-timing-function: ease-in;
+  }
+
+  25% {
+    transform: scaleX(0);
+    animation-timing-function: ease-out;
+  }
+
+  50% {
+    transform: scaleX(-1);
+    animation-timing-function: ease-in;
+  }
+
+  75% {
+    transform: scaleX(0);
+    animation-timing-function: ease-out;
+  }
+
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes beam-flash {
+  0%,
+  12%,
+  38%,
+  100% {
+    opacity: 0;
+  }
+
+  25% {
+    opacity: calc(var(--scene-dusk-opacity) * 0.45);
+  }
+}
+
+@keyframes beam-halo {
+  0%,
+  12%,
+  38%,
+  100% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1));
+  }
+
+  25% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1) * 2.4);
+  }
+}
+
+// Uneven stops so the lamp wavers rather than pulses.
+@keyframes lamp-flicker {
+  0%,
+  100% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1));
+  }
+
+  11% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1) * 0.82);
+  }
+
+  23% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1) * 0.95);
+  }
+
+  31% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1) * 0.72);
+  }
+
+  47% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1) * 0.98);
+  }
+
+  58% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1) * 0.86);
+  }
+
+  69% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1) * 0.68);
+  }
+
+  83% {
+    opacity: calc(var(--scene-halo-opacity) * var(--o, 1) * 0.93);
+  }
+}
+
+@keyframes lamp-breathe {
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.scene :global(.p-beam) {
+  fill: var(--scene-halo);
+  opacity: 0;
+}
+
+.scene :global(.p-flash) {
+  fill: var(--scene-star);
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -159,23 +285,58 @@ $parallax-range: 70vh;
       animation-timeline: scroll(root block);
       animation-range: 0 $parallax-range;
     }
-
-    .scene :global(.plate--glow) {
-      animation:
-        plate-rise linear both,
-        breathe $duration-breathe $ease-in-out infinite alternate;
-      animation-timeline: scroll(root block), auto;
-      animation-range: 0 $parallax-range, normal;
-    }
   }
 
   @supports not (animation-timeline: scroll()) {
     .scene :global(.plate) {
       transform: translate3d(0, calc(var(--parallax-travel) * var(--depth) * var(--scroll-p, 0)), 0);
     }
+  }
 
-    .scene :global(.plate--glow) {
-      animation: breathe $duration-breathe $ease-in-out infinite alternate;
-    }
+  // Ambient loops live on children, never on `.plate`, which carries the scroll animation. Dusk-only art takes its
+  // opacity from the scene tokens so one value can drive it.
+  .scene :global(.slide) {
+    animation: slide var(--dur) $ease-in-out var(--delay) infinite alternate;
+  }
+
+  .scene :global(.glint) {
+    animation: glint var(--dur) $ease-in-out var(--delay) infinite alternate;
+  }
+
+  .scene :global(.rotor) {
+    animation: spin var(--dur) linear var(--delay) infinite;
+  }
+
+  .scene :global(.twinkle) {
+    animation: twinkle var(--dur) $ease-in-out var(--delay) infinite alternate;
+  }
+
+  .scene :global(.beam) {
+    animation: beam-sweep $duration-beam linear infinite;
+  }
+
+  .scene :global(.p-beam) {
+    opacity: calc(var(--scene-halo-opacity) * 0.1);
+  }
+
+  .scene :global(.flash) {
+    animation: beam-flash $duration-beam linear infinite;
+  }
+
+  .scene :global(.halo-lh) {
+    animation: beam-halo $duration-beam linear infinite;
+  }
+
+  .scene :global(.halo-lamp) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      lamp-flicker 3700ms linear infinite,
+      lamp-breathe $duration-breathe $ease-in-out infinite alternate;
+  }
+
+  .scene[data-scene-visible='false'] :global(.amb),
+  :global([data-flipped='true']) .scene :global(.amb) {
+    animation-play-state: paused;
   }
 }

@@ -6,6 +6,9 @@ Writes the server-rendered TSX plates to src/features/postcard/components/Scene/
 Adapted from the handover scene.py (railway-poster style, two tones per object, light from the left).
 The dusk art is the dark theme; the morning sun and rays are always drawn and shown only in light,
 through the --scene-dusk-opacity / --scene-morning-opacity tokens.
+Ambient motion: elements that move carry the `amb` class (paused as a set by Scene.module.scss) plus a behaviour
+class; per-element duration, delay and reach travel as --dur / --delay / --reach, drawn from a dedicated LCG so the
+layout LCG (stars) is untouched.
 """
 import math
 import os
@@ -29,17 +32,22 @@ def poly(p, c):
     return f'<polygon className="{c}" points="{pts(p)}"/>'
 
 
-def rect(x, y, w, h, c, rx=0):
+def rect(x, y, w, h, c, rx=0, extra=""):
     r = f' rx="{n(rx)}"' if rx else ""
-    return f'<rect className="{c}" x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}"{r}/>'
+    return f'<rect className="{c}" x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}"{r}{extra}/>'
 
 
 def circ(x, y, r, c, extra=""):
     return f'<circle className="{c}" cx="{n(x)}" cy="{n(y)}" r="{n(r)}"{extra}/>'
 
 
-def halo(x, y, r, o):
-    return f'<circle className="p-halo halo" style={{o({o})}} cx="{n(x)}" cy="{n(y)}" r="{n(r)}"/>'
+def halo(x, y, r, o, kind):
+    return f'<circle className="p-halo halo {kind} amb" style={{o({o})}} cx="{n(x)}" cy="{n(y)}" r="{n(r)}"/>'
+
+
+def motion(dur, delay, reach=None):
+    args = f"{n(dur)},{n(delay)}" + (f",{n(reach)}" if reach is not None else "")
+    return f" style={{t({args})}}"
 
 
 class Ink:
@@ -77,12 +85,12 @@ def plate(name, W, H, body):
 
 
 
-def cloud(cx, cy, w):
+def cloud(cx, cy, w, anim):
     rows = [(-0.05, -0.30, 0.46), (0.08, -0.17, 0.70), (-0.02, -0.04, 1.0)]
     h = 0.15 * w
     out = [rect(cx + dx * w - ww * w / 2, cy + dy * w, ww * w, h, "p-cloud", h / 2) for dx, dy, ww in rows]
     out.append(rect(cx - 0.47 * w, cy + 0.06 * w, 0.86 * w, 0.05 * w, "p-cloud-lit", 0.025 * w))
-    return "".join(out)
+    return f'<g className="amb slide"{anim}>' + "".join(out) + "</g>"
 
 
 def morning(x, y, r, reach):
@@ -106,16 +114,18 @@ def gull(x, y, s):
             f'q{n(7 * s)} {n(-9 * s)} {n(14 * s)} 0" strokeWidth="{n(2.6 * s)}" strokeLinecap="round"/>')
 
 
-def turbine(x, base, h):
+def turbine(x, base, h, delay):
+    """Static tower; the rotor sits in a group translated to the hub so it turns about its own origin."""
     hub = base - h
     b = h * 0.42
     d = f"M{n(x)} {n(base)}V{n(hub)}"
     bl = ""
     for a in (90, 210, 330):
         r = math.radians(a + 12)
-        bl += f"M{n(x)} {n(hub)}l{n(b * math.cos(r))} {n(-b * math.sin(r))}"
+        bl += f"M0 0l{n(b * math.cos(r))} {n(-b * math.sin(r))}"
     return (f'<path className="s-hills-dark" fill="none" d="{d}" strokeWidth="2"/>'
-            f'<path className="s-hills-dark" fill="none" d="{bl}" strokeWidth="1.6" strokeLinecap="round"/>')
+            f'<g transform="translate({n(x)} {n(hub)})"><g className="rotor amb"{motion(10, delay)}>'
+            f'<path className="s-hills-dark" fill="none" d="{bl}" strokeWidth="1.6" strokeLinecap="round"/></g></g>')
 
 
 def crane(ink, x, hz, k):
@@ -143,6 +153,18 @@ def lantern_centre(lx, horizon, H, s):
     top = base - 430 * s
     ly = top - 10 * s - 52 * s
     return lx, ly + 26 * s
+
+
+def beam(cx, cy, reach, s):
+    """Flat kite from the lantern, pointing right at rest; CSS scaleX(cos) turns it about the tower.
+    It narrows to a point at the far end and a shorter kite stacks on it, so the light thins out instead of
+    stopping at a hard edge."""
+    drop, half = reach * 0.04, reach * 0.04
+    wedges = []
+    for k in (1, 0.5):
+        wedges.append(poly([(0, -4 * s), (0.6 * reach * k, 0.6 * drop * k - half * k), (reach * k, drop * k),
+                            (0.6 * reach * k, 0.6 * drop * k + half * k), (0, 4 * s)], "p-beam"))
+    return f'<g transform="translate({n(cx)} {n(cy)})"><g className="beam amb">{"".join(wedges)}</g></g>'
 
 
 def lighthouse(cx, base, s):
@@ -230,17 +252,23 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
     sx, sy, sr = sun
     rg = lcg(7 if not mobile else 3)
     rnd = lambda: next(rg)
+    pg = lcg(41 if not mobile else 59)
+    phase = lambda: next(pg)
+    u = W / 2400
     for _ in range(n_stars):
         for _try in range(30):
             ylo = 320 if mobile else 30
             x, y, r = rnd() * W, ylo + rnd() * (bh2 - 30 - ylo), (1.6 + rnd() * 1.0) if mobile else (2.0 + rnd() * 1.2)
             if math.hypot(x - sx, y - sy) > sr * 3.2:
                 break
-        sky.append(circ(x, y, r, "p-star"))
+        dur = 3 + phase() * 4
+        sky.append(circ(x, y, r, "p-star amb twinkle", motion(dur, -phase() * dur * 2)))
     sky.append(morning(msun[0], msun[1], msun[2], 2800 if not mobile else 1700))
     sky.append(circ(sx, sy, sr, "p-sun"))
     for c in clouds:
-        sky.append(cloud(*c))
+        dur = 48 + phase() * 24
+        sway = (0.03 * W) * (1 if phase() > 0.5 else -1)
+        sky.append(cloud(*c, motion(dur, -phase() * dur * 2, sway)))
     for gx, gy, gs in gulls:
         sky.append(gull(gx, gy, gs))
 
@@ -260,19 +288,18 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
     tx0 = W * 0.34 if not mobile else W * 0.06
     tstep = W * 0.02 if not mobile else W * 0.09
     for i in range(n_turb):
-        d.append(turbine(tx0 + i * tstep, horizon - 1, (30 + (i % 3) * 3) * s / 0.9))
+        d.append(turbine(tx0 + i * tstep, horizon - 1, (30 + (i % 3) * 3) * s / 0.9, -phase() * 10))
     d.append(rect(X0, horizon, XW, H + 300 - horizon, "p-sea"))
-    g = Ink("p-sea-glint")
     for i in range(9):
         y = horizon + 12 + i * sea_h / 9
         x = (i * 397) % (W - 300)
-        g.rect(x, y, 160 + (i * 71) % 220, 4)
-    d.append(g.out())
-    sg = Ink("p-sun-glint")
+        dur = 6 + phase() * 4
+        drift = (24 + phase() * 24) * u * (1 if i % 2 else -1)
+        d.append(rect(x, y, 160 + (i * 71) % 220, 4, "p-sea-glint amb glint", extra=motion(dur, -phase() * dur * 2, drift)))
     for i in range(6):
         w = sr * (1.6 - i * 0.22)
-        sg.rect(sx - w / 2, horizon + 8 + i * 13, w, 5)
-    d.append(sg.out())
+        d.append(rect(sx - w / 2, horizon + 8 + i * 13, w, 5, "p-sun-glint amb glint", extra=motion(4.4, -i * 0.55, (6 + i * 2) * u * (1 if i % 2 else -1))))
+    ship = []
     ink = Ink()
     L = 150 * s
     hull = [(ship_x, horizon - 5 * s), (ship_x + L, horizon - 5 * s), (ship_x + L + 14 * s, horizon - 8 * s),
@@ -282,11 +309,12 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
     ink.rect(ship_x + 14 * s, horizon - 44 * s, 14 * s, 8 * s)
     for k in range(4):
         ink.rect(ship_x + 40 * s + k * 24 * s, horizon - (20 + (k % 2) * 8) * s, 21 * s, (15 + (k % 2) * 8) * s)
-    d.append(ink.out())
+    ship.append(ink.out())
     gl = Ink("p-glass")
     for k in range(5):
         gl.rect(ship_x + (11 + (k % 3) * 8) * s, horizon - (30 - (k // 3) * 9) * s, 3.4, 3.4)
-    d.append(gl.out())
+    ship.append(gl.out())
+    d.append(f'<g className="amb slide ship"{motion(120, 0, 240 * u if not mobile else 70)}>' + "".join(ship) + "</g>")
     if cranes:
         cr = Ink("p-hills-dark")
         qx = cranes[0][0] - 28
@@ -306,7 +334,9 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
     m.append(lighthouse(lx, base - 26 * s, s))
 
     cx, cy = lantern_centre(lx, horizon, H, s)
-    glow = [halo(cx, cy, 78 * s, 0.09), halo(cx, cy, 44 * s, 0.2)]
+    lw, lh = 56 * s, 52 * s
+    glow = [beam(cx, cy, (0.62 if not mobile else 0.78) * W, s), halo(cx, cy, 78 * s, 0.09, "halo-lh"), halo(cx, cy, 44 * s, 0.2, "halo-lh"),
+            rect(cx - lw / 2, cy - lh / 2, lw, lh, "p-flash amb flash")]
 
     f = []
     st = horizon + sea_h * 0.9
@@ -318,7 +348,7 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
     lamp_h = 2.5 * rh
     lamp_top = ry + rh - lamp_h
     lcy = lamp_top - 14 * k
-    f.append(halo(lamp_x, lcy, 28 * s, 0.12))
+    f.append(halo(lamp_x, lcy, 28 * s, 0.12, "halo-lamp"))
     r = Ink()
     r.rect(X0, ry, W + 800, 9)
     r.rect(X0, ry + rh * 0.55, W + 800, 6)
@@ -368,6 +398,8 @@ HEADER = """// Generated, regenerate with: python -I scripts/scene/build_scene.p
 import type { CSSProperties } from 'react'
 
 const o = (value: number) => ({ '--o': value }) as CSSProperties
+const t = (dur: number, delay: number, reach = 0) =>
+  ({ '--dur': `${dur}s`, '--delay': `${delay}s`, '--reach': `${reach}px` }) as CSSProperties
 
 export function %s() {
   return (
