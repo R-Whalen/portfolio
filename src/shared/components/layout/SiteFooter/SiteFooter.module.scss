@@ -1,0 +1,52 @@
+@use 'index' as *;
+
+.footer {
+  border-top: 1px solid $color-border;
+  padding: $space-5 $gutter $space-6;
+}
+
+.inner {
+  width: min(100%, #{$poster-max});
+  margin-inline: auto;
+  padding-inline: $poster-pad;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3 $space-6;
+  font-size: $text-sm;
+}
+
+.mark {
+  color: $color-text-muted;
+}
+
+.slashes {
+  color: $color-text-subtle;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 $space-2;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: $space-2;
+    color: $color-text;
+    text-decoration: underline;
+
+    &:hover {
+      color: $color-accent-text;
+    }
+  }
+}
+
+// Printer's line: small print along the bottom edge.
+.print {
+  flex-basis: 100%;
+  color: $color-text-subtle;
+  font-size: $text-xs;
+}

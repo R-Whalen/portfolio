@@ -6,7 +6,7 @@
   flex-direction: column;
   justify-content: center;
   gap: $space-4;
-  min-height: 100svh;
+  min-height: calc(100svh - #{$nav-height});
 }
 
 .title {
