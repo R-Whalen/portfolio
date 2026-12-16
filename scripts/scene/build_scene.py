@@ -1,0 +1,395 @@
+"""Perch Rock scene: five flat-colour plates, class-only (no hex), for CSS-token theming.
+
+Run:  python -I scripts/scene/build_scene.py
+Writes the server-rendered TSX plates to src/features/postcard/components/Scene/plates/
+(DesktopPlates.tsx, MobilePlates.tsx). Never edit those by hand; change this script and regenerate.
+Adapted from the handover scene.py (railway-poster style, two tones per object, light from the left).
+The dusk art is the dark theme; the morning sun and rays are always drawn and shown only in light,
+through the --scene-dusk-opacity / --scene-morning-opacity tokens.
+"""
+import math
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.normpath(os.path.join(HERE, "..", "..", "src", "features", "postcard", "components", "Scene", "plates"))
+
+
+def n(v):
+    s = f"{v:.1f}"
+    if s.endswith(".0"):
+        s = s[:-2]
+    return "0" if s == "-0" else s
+
+
+def pts(p):
+    return " ".join(f"{n(x)},{n(y)}" for x, y in p)
+
+
+def poly(p, c):
+    return f'<polygon className="{c}" points="{pts(p)}"/>'
+
+
+def rect(x, y, w, h, c, rx=0):
+    r = f' rx="{n(rx)}"' if rx else ""
+    return f'<rect className="{c}" x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}"{r}/>'
+
+
+def circ(x, y, r, c, extra=""):
+    return f'<circle className="{c}" cx="{n(x)}" cy="{n(y)}" r="{n(r)}"{extra}/>'
+
+
+def halo(x, y, r, o):
+    return f'<circle className="p-halo halo" style={{o({o})}} cx="{n(x)}" cy="{n(y)}" r="{n(r)}"/>'
+
+
+class Ink:
+    """Collects same-colour rectangles/pills/discs into one path."""
+
+    def __init__(self, c="p-ink"):
+        self.c, self.d = c, []
+
+    def rect(self, x, y, w, h):
+        self.d.append(f"M{n(x)} {n(y)}h{n(w)}v{n(h)}h{n(-w)}z")
+
+    def pill(self, x, y, w, h):
+        r = w / 2
+        self.d.append(f"M{n(x)} {n(y + r)}a{n(r)} {n(r)} 0 0 1 {n(w)} 0v{n(h - 2 * r)}h{n(-w)}z")
+
+    def disc(self, x, y, r):
+        self.d.append(f"M{n(x - r)} {n(y)}a{n(r)} {n(r)} 0 1 0 {n(2 * r)} 0a{n(r)} {n(r)} 0 1 0 {n(-2 * r)} 0z")
+
+    def raw(self, d):
+        self.d.append(d)
+
+    def bar(self, x1, y1, x2, y2, w):
+        dx, dy = x2 - x1, y2 - y1
+        L = math.hypot(dx, dy) or 1
+        px, py = -dy / L * w / 2, dx / L * w / 2
+        self.d.append(f"M{n(x1 + px)} {n(y1 + py)}L{n(x2 + px)} {n(y2 + py)}L{n(x2 - px)} {n(y2 - py)}L{n(x1 - px)} {n(y1 - py)}z")
+
+    def out(self):
+        return f'<path className="{self.c}" d="{"".join(self.d)}"/>' if self.d else ""
+
+
+def plate(name, W, H, body):
+    return (f'<svg className="plate plate--{name}" viewBox="0 0 {W} {H}" '
+            f'preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">{body}</svg>')
+
+
+
+def cloud(cx, cy, w):
+    rows = [(-0.05, -0.30, 0.46), (0.08, -0.17, 0.70), (-0.02, -0.04, 1.0)]
+    h = 0.15 * w
+    out = [rect(cx + dx * w - ww * w / 2, cy + dy * w, ww * w, h, "p-cloud", h / 2) for dx, dy, ww in rows]
+    out.append(rect(cx - 0.47 * w, cy + 0.06 * w, 0.86 * w, 0.05 * w, "p-cloud-lit", 0.025 * w))
+    return "".join(out)
+
+
+def morning(x, y, r, reach):
+    """Morning sun (shown in light only): a flat disc, a flat ring and fanned wedge rays. No gradients."""
+    wedges = []
+    count = 24
+    for i in range(count):
+        a = math.radians(i * 360 / count + 4)
+        half = math.radians(4.2 if i % 2 == 0 else 2.2)
+        length = reach if i % 2 == 0 else reach * 0.66
+        p1 = (x + length * math.cos(a - half), y + length * math.sin(a - half))
+        p2 = (x + length * math.cos(a + half), y + length * math.sin(a + half))
+        wedges.append(f"M{n(x)} {n(y)}L{n(p1[0])} {n(p1[1])}L{n(p2[0])} {n(p2[1])}z")
+    return (f'<path className="p-ray" d="{"".join(wedges)}"/>'
+            + circ(x, y, r * 1.75, "p-ray-ring")
+            + circ(x, y, r, "p-morning-sun"))
+
+
+def gull(x, y, s):
+    return (f'<path className="s-ink" fill="none" d="M{n(x - 14 * s)} {n(y)}q{n(7 * s)} {n(-9 * s)} {n(14 * s)} 0'
+            f'q{n(7 * s)} {n(-9 * s)} {n(14 * s)} 0" strokeWidth="{n(2.6 * s)}" strokeLinecap="round"/>')
+
+
+def turbine(x, base, h):
+    hub = base - h
+    b = h * 0.42
+    d = f"M{n(x)} {n(base)}V{n(hub)}"
+    bl = ""
+    for a in (90, 210, 330):
+        r = math.radians(a + 12)
+        bl += f"M{n(x)} {n(hub)}l{n(b * math.cos(r))} {n(-b * math.sin(r))}"
+    return (f'<path className="s-hills-dark" fill="none" d="{d}" strokeWidth="2"/>'
+            f'<path className="s-hills-dark" fill="none" d="{bl}" strokeWidth="1.6" strokeLinecap="round"/>')
+
+
+def crane(ink, x, hz, k):
+    """Ship-to-shore gantry crane silhouette, boom reaching left over the water."""
+    h = 72 * k
+    ty = hz - h * 0.72   # boom height
+    ap = hz - h          # apex
+    w = 2.2
+    ink.bar(x, hz, x + 14 * k, ty, w)            # landside legs (A-frame)
+    ink.bar(x + 34 * k, hz, x + 20 * k, ty, w)
+    ink.bar(x + 6 * k, hz - h * 0.3, x + 28 * k, hz - h * 0.3, 1.6)
+    ink.bar(x - 50 * k, ty, x + 46 * k, ty, 2.6)  # boom + back reach
+    ink.bar(x + 17 * k, ty, x + 17 * k, ap, 2)    # mast
+    ink.bar(x + 17 * k, ap, x - 50 * k, ty, 1)    # forestay
+    ink.bar(x + 17 * k, ap, x + 46 * k, ty, 1)
+    ink.rect(x + 6 * k, ty - 9 * k, 24 * k, 9 * k)  # machinery house
+    ink.rect(x - 30 * k, ty + 2, 2.2, 14 * k)       # trolley hanger
+
+
+
+def lantern_centre(lx, horizon, H, s):
+    """Centre of the lantern room (viewBox coords). Same maths as lighthouse()."""
+    sea_h = (H - horizon) * 0.5
+    base = horizon + sea_h * 0.62 - 26 * s
+    top = base - 430 * s
+    ly = top - 10 * s - 52 * s
+    return lx, ly + 26 * s
+
+
+def lighthouse(cx, base, s):
+    h = 430 * s
+    wb, wt = 112 * s, 62 * s
+    top = base - h
+    g = [poly([(cx - wb / 2, base), (cx + wb / 2, base), (cx + wt / 2, top), (cx - wt / 2, top)], "p-lh"),
+         poly([(cx + wb * 0.06, base), (cx + wb / 2, base), (cx + wt / 2, top), (cx + wt * 0.06, top)], "p-lh-shade"),
+         poly([(cx - wb * 0.62, base + 4 * s), (cx + wb * 0.62, base + 4 * s), (cx + wb * 0.54, base - 22 * s), (cx - wb * 0.54, base - 22 * s)], "p-stone"),
+         poly([(cx + wb * 0.06, base + 4 * s), (cx + wb * 0.62, base + 4 * s), (cx + wb * 0.54, base - 22 * s), (cx + wb * 0.06, base - 22 * s)], "p-stone-shade")]
+    ink = Ink()
+    ink.pill(cx - 9 * s, base - 62 * s, 18 * s, 36 * s)
+    for wy in (0.42, 0.66):
+        ink.pill(cx - 5 * s, base - h * wy, 10 * s, 18 * s)
+    gw = 98 * s
+    ink.rect(cx - gw / 2, top - 10 * s, gw, 12 * s)
+    for i in range(9):
+        ink.rect(cx - gw / 2 + 4 * s + i * (gw - 8 * s) / 8, top - 30 * s, 2.4 * s, 20 * s)
+    ink.rect(cx - gw / 2, top - 32 * s, gw, 4 * s)
+    lw, lh = 56 * s, 52 * s
+    ly = top - 10 * s - lh
+    g.append(rect(cx - lw / 2, ly, lw, lh, "p-glass"))
+    for i in range(1, 4):
+        ink.rect(cx - lw / 2 + i * lw / 4 - 1.5 * s, ly, 3 * s, lh)
+    ink.raw(f"M{n(cx - lw / 2 - 6 * s)} {n(ly)}Q{n(cx)} {n(ly - 52 * s)} {n(cx + lw / 2 + 6 * s)} {n(ly)}z")
+    ink.rect(cx - 2 * s, ly - 50 * s, 4 * s, 24 * s)
+    ink.disc(cx, ly - 52 * s, 5 * s)
+    g.append(ink.out())
+    return "".join(g)
+
+
+def fort(x0, x1, base, s):
+    g = []
+    wall_top = base - 120 * s
+    tw = 92 * s
+    th = base - 175 * s
+    lit, sh = Ink("p-fort"), Ink("p-fort-shade")
+    ink = Ink()
+    lit.rect(x0, wall_top, x1 - x0, base - wall_top)
+    step = 26 * s
+    x = x0 + tw
+    while x < x1 - tw - step:
+        lit.rect(x, wall_top - 14 * s, step * 0.55, 14 * s)
+        x += step
+    sh.rect(x0 + tw, wall_top + 14 * s, x1 - x0 - 2 * tw, 6 * s)
+    for tx, shaded in ((x0, False), (x1 - tw, True)):
+        t = sh if shaded else lit
+        t.rect(tx, th, tw, base - th)
+        for i in range(3):
+            t.rect(tx + i * tw / 3 + 3 * s, th - 16 * s, tw / 3 - 10 * s, 16 * s)
+        ink.rect(tx + tw / 2 - 4 * s, th + 40 * s, 8 * s, 26 * s)
+    gx = (x0 + x1) / 2 - 58 * s
+    gw = 116 * s
+    gt = base - 200 * s
+    lit.rect(gx, gt, gw, base - gt)
+    sh.rect(gx + gw * 0.62, gt, gw * 0.38, base - gt)
+    for i in range(4):
+        lit.rect(gx + i * gw / 4 + 2 * s, gt - 16 * s, gw / 4 - 8 * s, 16 * s)
+    r = gw * 0.2
+    ink.raw(f"M{n(gx + gw * 0.3)} {n(base)}V{n(base - 62 * s)}A{n(r)} {n(r)} 0 0 1 {n(gx + gw * 0.7)} {n(base - 62 * s)}V{n(base)}z")
+    # paint order: lit first then the shade overrides, then ink; right tower/gate shade must be on top of lit wall
+    g += [lit.out(), sh.out(), rect(x0, base, x1 - x0, 10 * s, "p-sand-wet"), ink.out()]
+    return "".join(g)
+
+
+
+def lcg(seed):
+    v = seed
+    while True:
+        v = (v * 1103515245 + 12345) & 0x7FFFFFFF
+        yield v / 0x7FFFFFFF
+
+
+def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_turb, ship_x, cranes, lamp_x, mobile):
+    sea_h = (H - horizon) * 0.5
+    X0, XW = -400, W + 800
+
+    sky = []
+    fr = [-600 / horizon * 0 , 400 / 1050, 590 / 1050, 740 / 1050, 860 / 1050, 965 / 1050, 1.0]
+    ys = [-600] + [horizon * f for f in fr[1:]]
+    for i in range(6):
+        extra = 160 if i == 5 else 0
+        sky.append(rect(X0, ys[i] - (1 if i else 0), XW, ys[i + 1] - ys[i] + (1 if i else 0) + 1 + extra, f"p-sky-{i + 1}"))
+    bh2 = ys[2]
+    sx, sy, sr = sun
+    rg = lcg(7 if not mobile else 3)
+    rnd = lambda: next(rg)
+    for _ in range(n_stars):
+        for _try in range(30):
+            ylo = 320 if mobile else 30
+            x, y, r = rnd() * W, ylo + rnd() * (bh2 - 30 - ylo), (1.6 + rnd() * 1.0) if mobile else (2.0 + rnd() * 1.2)
+            if math.hypot(x - sx, y - sy) > sr * 3.2:
+                break
+        sky.append(circ(x, y, r, "p-star"))
+    sky.append(morning(msun[0], msun[1], msun[2], 2800 if not mobile else 1700))
+    sky.append(circ(sx, sy, sr, "p-sun"))
+    for c in clouds:
+        sky.append(cloud(*c))
+    for gx, gy, gs in gulls:
+        sky.append(gull(gx, gy, gs))
+
+    d = []
+    hw = W * (0.7 if mobile else 0.55)
+    hills = [(X0, horizon + 2)]
+    for i in range(13):
+        x = X0 + i * (hw - X0) / 12
+        bump = 14 if i in (4, 5) else 0
+        if not mobile and i in (6, 7, 8):
+            bump = 16
+        if mobile and i in (2, 3, 4):
+            bump = 14
+        hills.append((x, horizon - (18 + 26 * math.sin(i * 0.9) ** 2 + bump) * (s / 0.9) * (1 - (i / 12) ** 4)))
+    hills.append((hw, horizon + 2))
+    d.append(poly(hills, "p-hills"))
+    tx0 = W * 0.34 if not mobile else W * 0.06
+    tstep = W * 0.02 if not mobile else W * 0.09
+    for i in range(n_turb):
+        d.append(turbine(tx0 + i * tstep, horizon - 1, (30 + (i % 3) * 3) * s / 0.9))
+    d.append(rect(X0, horizon, XW, H + 300 - horizon, "p-sea"))
+    g = Ink("p-sea-glint")
+    for i in range(9):
+        y = horizon + 12 + i * sea_h / 9
+        x = (i * 397) % (W - 300)
+        g.rect(x, y, 160 + (i * 71) % 220, 4)
+    d.append(g.out())
+    sg = Ink("p-sun-glint")
+    for i in range(6):
+        w = sr * (1.6 - i * 0.22)
+        sg.rect(sx - w / 2, horizon + 8 + i * 13, w, 5)
+    d.append(sg.out())
+    ink = Ink()
+    L = 150 * s
+    hull = [(ship_x, horizon - 5 * s), (ship_x + L, horizon - 5 * s), (ship_x + L + 14 * s, horizon - 8 * s),
+            (ship_x + L - 14 * s, horizon + 8 * s), (ship_x + 6 * s, horizon + 8 * s)]
+    ink.raw("M" + "L".join(f"{n(x)} {n(y)}" for x, y in hull) + "z")
+    ink.rect(ship_x + 8 * s, horizon - 36 * s, 26 * s, 31 * s)   # bridge block
+    ink.rect(ship_x + 14 * s, horizon - 44 * s, 14 * s, 8 * s)
+    for k in range(4):                                               # container stacks
+        ink.rect(ship_x + 40 * s + k * 24 * s, horizon - (20 + (k % 2) * 8) * s, 21 * s, (15 + (k % 2) * 8) * s)
+    d.append(ink.out())
+    gl = Ink("p-glass")
+    for k in range(5):
+        gl.rect(ship_x + (11 + (k % 3) * 8) * s, horizon - (30 - (k // 3) * 9) * s, 3.4, 3.4)
+    d.append(gl.out())
+    if cranes:
+        cr = Ink("p-hills-dark")
+        qx = cranes[0][0] - 28
+        cr.rect(qx, horizon - 4, W + 400 - qx, 4)
+        for i in range(3 if not mobile else 2):
+            cr.rect(qx + 12 + i * 26, horizon - 8, 18, 4)
+        for cx_, k in cranes:
+            crane(cr, cx_, horizon - 1, k)
+        d.append(cr.out())
+
+    m = []
+    base = horizon + sea_h * 0.62
+    m.append(poly([(lx - 150 * s, base + 18 * s), (lx - 110 * s, base - 22 * s), (lx - 40 * s, base - 34 * s), (lx + 60 * s, base - 30 * s),
+                   (lx + 140 * s, base - 8 * s), (lx + 180 * s, base + 20 * s)], "p-rock"))
+    m.append(poly([(lx + 10 * s, base - 31 * s), (lx + 60 * s, base - 30 * s), (lx + 140 * s, base - 8 * s), (lx + 180 * s, base + 20 * s), (lx + 10 * s, base + 20 * s)], "p-rock-shade"))
+    m.append(fort(fx0, fx1, horizon + sea_h * 0.95, s))
+    m.append(lighthouse(lx, base - 26 * s, s))
+
+    cx, cy = lantern_centre(lx, horizon, H, s)
+    glow = [halo(cx, cy, 78 * s, 0.09), halo(cx, cy, 44 * s, 0.2)]
+
+    f = []
+    st = horizon + sea_h * 0.9
+    f.append(poly([(X0, st + 40), (W * 0.3, st + 18), (W * 0.62, st + 30), (W + 400, st + 4), (W + 400, 2 * H), (X0, 2 * H)], "p-sand"))
+    f.append(poly([(X0, st + 60), (W * 0.35, st + 44), (W + 400, st + 38), (W + 400, st + 120), (W * 0.5, st + 132), (X0, st + 118)], "p-sand-wet"))
+    ry = H - (120 if mobile else 95)
+    rh = 80 if mobile else 62
+    k = rh / 62
+    lamp_h = 2.5 * rh
+    lamp_top = ry + rh - lamp_h
+    lcy = lamp_top - 14 * k
+    f.append(halo(lamp_x, lcy, 28 * s, 0.12))
+    r = Ink()
+    r.rect(X0, ry, W + 800, 9)
+    r.rect(X0, ry + rh * 0.55, W + 800, 6)
+    step = 90 if mobile else 120
+    x = -20
+    while x < W + 20:
+        r.rect(x, ry - 10, 9, rh + 10)
+        r.disc(x + 4.5, ry - 14, 8)
+        for j in range(1, 4):
+            r.rect(x + j * step / 4, ry, 3.5, rh * 0.55)
+        x += step
+    kb = 8 * k
+    r.rect(X0, ry + rh, W + 800, kb)  # kerb
+    f.append(rect(X0, ry + rh + kb, W + 800, 2 * H - ry - rh - kb, "p-stone"))
+    fj = Ink("p-stone-shade")
+    for off in (12, 44, 110):
+        fj.rect(X0, ry + rh + kb + off * k, W + 800, 2 * k)
+    f.append(fj.out())
+    bx, by = lamp_x, ry + rh
+    r.rect(bx - 12 * k, by - 14 * k, 24 * k, 15 * k)                     # plinth
+    r.raw(f"M{n(bx - 7 * k)} {n(by - 14 * k)}L{n(bx - 3 * k)} {n(lamp_top + 30 * k)}h{n(6 * k)}L{n(bx + 7 * k)} {n(by - 14 * k)}z")  # tapered shaft
+    r.rect(bx - 9 * k, by - 70 * k, 18 * k, 4 * k)                       # collar
+    r.rect(bx - 20 * k, lamp_top + 30 * k, 40 * k, 3.5 * k)               # crossbar
+    r.rect(bx - 12 * k, lamp_top + 22 * k, 24 * k, 8 * k)                 # lantern foot
+    f.append(r.out())
+    f.append(rect(bx - 10 * k, lamp_top, 20 * k, 22 * k, "p-glass"))
+    c = Ink()
+    c.rect(bx - 0.9 * k, lamp_top, 1.8 * k, 22 * k)
+    c.rect(bx - 13 * k, lamp_top - 4 * k, 26 * k, 4 * k)
+    c.raw(f"M{n(bx - 13 * k)} {n(lamp_top - 4 * k)}L{n(bx)} {n(lamp_top - 16 * k)}L{n(bx + 13 * k)} {n(lamp_top - 4 * k)}z")
+    c.disc(bx, lamp_top - 18 * k, 2.4 * k)
+    f.append(c.out())
+
+    plates = [plate("sky", W, H, "".join(sky)), plate("distance", W, H, "".join(d)), plate("mid", W, H, "".join(m)),
+              plate("glow", W, H, "".join(glow)), plate("fore", W, H, "".join(f))]
+    return "".join(plates), (cx, cy)
+
+
+DESK = dict(W=2400, H=1380, horizon=1050, lx=1900, fx0=1160, fx1=1700, s=0.9, sun=(700, 1025, 95), msun=(640, 470, 100),
+            clouds=[(1250, 640, 320), (2050, 520, 260)], gulls=[(1640, 860, 1.1), (1700, 885, 0.85)],
+            n_stars=14, n_turb=7, ship_x=380, cranes=[(2070, 1.0), (2170, 0.92), (2270, 1.0)], lamp_x=520, mobile=False)
+MOB = dict(W=800, H=1300, horizon=870, lx=560, fx0=50, fx1=440, s=0.86, sun=(170, 850, 62), msun=(210, 430, 66),
+           clouds=[(270, 640, 210)], gulls=[(330, 700, 1.0)],
+           n_stars=8, n_turb=4, ship_x=290, cranes=[(668, 0.8), (735, 0.7)], lamp_x=730, mobile=True)
+
+HEADER = """// Generated, regenerate with: python -I scripts/scene/build_scene.py
+import type { CSSProperties } from 'react'
+
+const o = (value: number) => ({ '--o': value }) as CSSProperties
+
+export function %s() {
+  return (
+    <>
+%s
+    </>
+  )
+}
+"""
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for fn, cfg in (("DesktopPlates", DESK), ("MobilePlates", MOB)):
+        html, lc = build(**cfg)
+        plates = html.replace("</svg><svg", "</svg>\n<svg")
+        body = "\n".join("      " + line for line in plates.split("\n"))
+        path = os.path.join(OUT, f"{fn}.tsx")
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(HEADER % (fn, body))
+        print(fn, len(html.encode()), "bytes; lantern centre", tuple(round(v, 1) for v in lc))
+
+
+if __name__ == "__main__":
+    main()
