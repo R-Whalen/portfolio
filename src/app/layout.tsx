@@ -6,6 +6,7 @@ import '@/styles/globals.scss'
 import { site } from '@/config/site'
 import { ThemeToggle, themeScript } from '@/features/theme'
 import { SiteFooter, SiteHeader, SkipLink } from '@/shared/components/layout'
+import { VersionMark } from '@/shared/components/VersionMark/VersionMark'
 import { BuildInfo } from '@/shared/components/BuildInfo/BuildInfo'
 import { getBuildInfo } from '@/shared/lib/build-info'
 
@@ -42,6 +43,8 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const buildInfo = getBuildInfo()
+
   return (
     // suppressHydrationWarning: the inline script sets data-theme on <html> before React hydrates.
     <html lang="en-GB" className={jost.variable} suppressHydrationWarning>
@@ -56,7 +59,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <SpeedInsights />
         <Analytics />
-        <BuildInfo {...getBuildInfo()} />
+        <VersionMark version={buildInfo.version} />
+        <BuildInfo {...buildInfo} />
       </body>
     </html>
   )
