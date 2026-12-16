@@ -1,5 +1,5 @@
 @use 'index' as *;
-@use '../../styles/section' as s;
+@use 'abstracts/section' as s;
 
 .section {
   @include s.section;

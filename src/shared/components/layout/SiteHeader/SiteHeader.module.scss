@@ -1,7 +1,7 @@
 @use 'index' as *;
 
 // Unlit (transparent over the page) is the base. The nav lights when NavLight sets data-lit="true",
-// and stays lit on pages with no [data-nav-sentinel] (and before hydration there would be no flash).
+// and stays lit on pages with no [data-nav-sentinel].
 .header {
   --lantern-glass: #{$color-lantern-off};
   position: sticky;

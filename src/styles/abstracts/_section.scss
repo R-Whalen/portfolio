@@ -1,6 +1,5 @@
 @use 'index' as *;
 
-// Every section is a keylined band on the mat: heading in a narrow left column from `lg`, content beside it.
 @mixin section {
   @include container;
   padding-block: $space-8;

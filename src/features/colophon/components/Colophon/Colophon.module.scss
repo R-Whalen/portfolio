@@ -1,0 +1,45 @@
+@use 'index' as *;
+@use 'abstracts/section' as s;
+
+.intro {
+  @include container;
+  display: grid;
+  gap: $space-3;
+  padding-inline: $poster-pad;
+  padding-block: $space-8 $space-6;
+
+  @include bp(lg) {
+    padding-block: $space-9 $space-7;
+  }
+}
+
+.title {
+  max-width: 20ch;
+  font-size: $text-xl;
+  font-weight: 600;
+  line-height: $leading-tight;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: $measure;
+  font-size: $text-md;
+  line-height: 1.4;
+  color: $color-text-muted;
+}
+
+.section {
+  @include s.section;
+  padding-block: $space-7;
+
+  @include bp(lg) {
+    padding-block: $space-7;
+  }
+}
+
+.copy {
+  max-width: $measure;
+  display: grid;
+  gap: $space-3;
+  color: $color-text-muted;
+}

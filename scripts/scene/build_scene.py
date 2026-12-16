@@ -121,18 +121,18 @@ def turbine(x, base, h):
 def crane(ink, x, hz, k):
     """Ship-to-shore gantry crane silhouette, boom reaching left over the water."""
     h = 72 * k
-    ty = hz - h * 0.72   # boom height
-    ap = hz - h          # apex
+    ty = hz - h * 0.72
+    ap = hz - h
     w = 2.2
-    ink.bar(x, hz, x + 14 * k, ty, w)            # landside legs (A-frame)
+    ink.bar(x, hz, x + 14 * k, ty, w)
     ink.bar(x + 34 * k, hz, x + 20 * k, ty, w)
     ink.bar(x + 6 * k, hz - h * 0.3, x + 28 * k, hz - h * 0.3, 1.6)
-    ink.bar(x - 50 * k, ty, x + 46 * k, ty, 2.6)  # boom + back reach
-    ink.bar(x + 17 * k, ty, x + 17 * k, ap, 2)    # mast
-    ink.bar(x + 17 * k, ap, x - 50 * k, ty, 1)    # forestay
+    ink.bar(x - 50 * k, ty, x + 46 * k, ty, 2.6)
+    ink.bar(x + 17 * k, ty, x + 17 * k, ap, 2)
+    ink.bar(x + 17 * k, ap, x - 50 * k, ty, 1)
     ink.bar(x + 17 * k, ap, x + 46 * k, ty, 1)
-    ink.rect(x + 6 * k, ty - 9 * k, 24 * k, 9 * k)  # machinery house
-    ink.rect(x - 30 * k, ty + 2, 2.2, 14 * k)       # trolley hanger
+    ink.rect(x + 6 * k, ty - 9 * k, 24 * k, 9 * k)
+    ink.rect(x - 30 * k, ty + 2, 2.2, 14 * k)
 
 
 
@@ -278,9 +278,9 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
     hull = [(ship_x, horizon - 5 * s), (ship_x + L, horizon - 5 * s), (ship_x + L + 14 * s, horizon - 8 * s),
             (ship_x + L - 14 * s, horizon + 8 * s), (ship_x + 6 * s, horizon + 8 * s)]
     ink.raw("M" + "L".join(f"{n(x)} {n(y)}" for x, y in hull) + "z")
-    ink.rect(ship_x + 8 * s, horizon - 36 * s, 26 * s, 31 * s)   # bridge block
+    ink.rect(ship_x + 8 * s, horizon - 36 * s, 26 * s, 31 * s)
     ink.rect(ship_x + 14 * s, horizon - 44 * s, 14 * s, 8 * s)
-    for k in range(4):                                               # container stacks
+    for k in range(4):
         ink.rect(ship_x + 40 * s + k * 24 * s, horizon - (20 + (k % 2) * 8) * s, 21 * s, (15 + (k % 2) * 8) * s)
     d.append(ink.out())
     gl = Ink("p-glass")
@@ -331,18 +331,18 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
             r.rect(x + j * step / 4, ry, 3.5, rh * 0.55)
         x += step
     kb = 8 * k
-    r.rect(X0, ry + rh, W + 800, kb)  # kerb
+    r.rect(X0, ry + rh, W + 800, kb)
     f.append(rect(X0, ry + rh + kb, W + 800, 2 * H - ry - rh - kb, "p-stone"))
     fj = Ink("p-stone-shade")
     for off in (12, 44, 110):
         fj.rect(X0, ry + rh + kb + off * k, W + 800, 2 * k)
     f.append(fj.out())
     bx, by = lamp_x, ry + rh
-    r.rect(bx - 12 * k, by - 14 * k, 24 * k, 15 * k)                     # plinth
-    r.raw(f"M{n(bx - 7 * k)} {n(by - 14 * k)}L{n(bx - 3 * k)} {n(lamp_top + 30 * k)}h{n(6 * k)}L{n(bx + 7 * k)} {n(by - 14 * k)}z")  # tapered shaft
-    r.rect(bx - 9 * k, by - 70 * k, 18 * k, 4 * k)                       # collar
-    r.rect(bx - 20 * k, lamp_top + 30 * k, 40 * k, 3.5 * k)               # crossbar
-    r.rect(bx - 12 * k, lamp_top + 22 * k, 24 * k, 8 * k)                 # lantern foot
+    r.rect(bx - 12 * k, by - 14 * k, 24 * k, 15 * k)
+    r.raw(f"M{n(bx - 7 * k)} {n(by - 14 * k)}L{n(bx - 3 * k)} {n(lamp_top + 30 * k)}h{n(6 * k)}L{n(bx + 7 * k)} {n(by - 14 * k)}z")
+    r.rect(bx - 9 * k, by - 70 * k, 18 * k, 4 * k)
+    r.rect(bx - 20 * k, lamp_top + 30 * k, 40 * k, 3.5 * k)
+    r.rect(bx - 12 * k, lamp_top + 22 * k, 24 * k, 8 * k)
     f.append(r.out())
     f.append(rect(bx - 10 * k, lamp_top, 20 * k, 22 * k, "p-glass"))
     c = Ink()

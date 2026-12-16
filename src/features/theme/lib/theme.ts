@@ -42,7 +42,6 @@ function paint(theme: Theme) {
 
 let fadeTimer: number | undefined
 
-/** Applies a theme with a soft crossfade: View Transitions where available, class-based colour transitions otherwise. */
 export function applyTheme(theme: Theme) {
   if (theme === getCurrentTheme()) return
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
