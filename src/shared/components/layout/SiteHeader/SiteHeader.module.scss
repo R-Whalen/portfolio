@@ -1,0 +1,97 @@
+@use 'index' as *;
+
+// Unlit (transparent over the page) is the base. The nav lights when NavLight sets data-lit="true",
+// and stays lit on pages with no [data-nav-sentinel] (and before hydration there would be no flash).
+.header {
+  --lantern-glass: #{$color-lantern-off};
+  position: sticky;
+  top: 0;
+  z-index: $z-nav;
+  height: $nav-height;
+  background: $nav-bg;
+  border-bottom: 1px solid transparent;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color $duration-slow $ease-out,
+      border-color $duration-slow $ease-out;
+  }
+}
+
+.header[data-lit='true'],
+:global(body:not(:has([data-nav-sentinel]))) .header {
+  --lantern-glass: #{$color-lantern-on};
+  background: $nav-bg-lit;
+  border-bottom-color: $nav-keyline-lit;
+}
+
+.inner {
+  @include container;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  height: 100%;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+}
+
+.links {
+  display: flex;
+  gap: 0;
+}
+
+.home,
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: $text-sm;
+  color: $color-text-muted;
+  text-decoration: none;
+
+  &:hover {
+    color: $color-accent-text;
+  }
+}
+
+.home {
+  gap: $space-2;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+// Tight at 320px so no link is hidden; relaxes from xs up.
+.links a {
+  padding-inline: $space-2;
+
+  @include bp(xs) {
+    padding-inline: $space-3;
+  }
+}
+
+.mark {
+  flex: none;
+  overflow: visible;
+}
+
+.cap,
+.bar {
+  fill: $color-text-muted;
+}
+
+.home:hover .cap,
+.home:hover .bar {
+  fill: $color-accent-text;
+}
+
+.glass {
+  fill: var(--lantern-glass);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: fill $duration-slow $ease-out;
+  }
+}

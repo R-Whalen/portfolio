@@ -1,0 +1,30 @@
+@use 'index' as *;
+
+.toggle {
+  @include flex-center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $color-text-muted;
+  cursor: pointer;
+
+  &:hover {
+    color: $color-accent-text;
+  }
+}
+
+// Show the icon for the action ahead: sun in dark ("go light"), moon in light ("go dark").
+.sun,
+.moon {
+  display: none;
+}
+
+:global(:root:not([data-theme='light'])) .sun {
+  display: block;
+}
+
+:global(:root[data-theme='light']) .moon {
+  display: block;
+}

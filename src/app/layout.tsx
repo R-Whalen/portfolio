@@ -3,6 +3,8 @@ import { Jost } from 'next/font/google'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Analytics } from '@vercel/analytics/next'
 import '@/styles/globals.scss'
+import { ThemeToggle, themeScript } from '@/features/theme'
+import { SiteFooter, SiteHeader, SkipLink } from '@/shared/components/layout'
 import { BuildInfo } from '@/shared/components/BuildInfo/BuildInfo'
 import { getBuildInfo } from '@/shared/lib/build-info'
 
@@ -24,9 +26,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={jost.variable}>
+    // suppressHydrationWarning: the inline script sets data-theme on <html> before React hydrates.
+    <html lang="en-GB" className={jost.variable} suppressHydrationWarning>
+      <head>
+        <meta name="theme-color" content="#090b19" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
-        {children}
+        <SkipLink />
+        <SiteHeader actions={<ThemeToggle />} />
+        <main id="main">{children}</main>
+        <SiteFooter />
         <SpeedInsights />
         <Analytics />
         <BuildInfo {...getBuildInfo()} />

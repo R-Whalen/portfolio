@@ -1,0 +1,18 @@
+@use 'index' as *;
+
+.skip {
+  position: absolute;
+  left: $space-3;
+  top: $space-3;
+  z-index: $z-skip;
+  padding: $space-2 $space-4;
+  background: $color-surface-raised;
+  color: $color-text;
+  border: 1px solid $color-border;
+  border-radius: $radius-focus;
+  transform: translateY(-300%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
