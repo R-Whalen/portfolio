@@ -16,6 +16,10 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   background: $color-bg;
   color: $color-text;
@@ -23,6 +27,10 @@ body {
   font-size: $text-base;
   line-height: $leading-body;
   caret-color: $color-accent;
+}
+
+main {
+  flex: 1;
 }
 
 h1,
