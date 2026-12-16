@@ -1,0 +1,29 @@
+@use 'tokens' as *;
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Content column: centred, capped at the poster width, with the page gutter.
+@mixin container {
+  width: min(100% - 2 * #{$gutter}, #{$poster-max});
+  margin-inline: auto;
+}
+
+@mixin focus-ring {
+  outline: 2px solid $color-focus;
+  outline-offset: 3px;
+  border-radius: $radius-focus;
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

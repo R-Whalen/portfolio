@@ -1,26 +1,25 @@
-﻿@use 'index' as *;
+@use 'index' as *;
 
 .main {
-  @include flex-center;
-  min-height: 100svh;
-}
-
-.inner {
   @include container;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: $space-4;
+  min-height: 100svh;
 }
 
 .title {
-  @include display-heading($text-3xl);
-
-  @include bp(md) {
-    font-size: $text-4xl;
-  }
+  font-family: $font-display;
+  font-size: $text-poster;
+  font-weight: 500;
+  line-height: $leading-tight;
+  letter-spacing: $tracking-poster;
+  text-transform: uppercase;
 }
 
 .lede {
+  max-width: $measure;
   color: $color-text-muted;
-  font-size: $text-lg;
+  font-size: $text-md;
 }

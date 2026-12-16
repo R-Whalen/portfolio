@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect } from 'react'
-import type { BuildInfoData } from '@/lib/build-info'
+import type { BuildInfoData } from '@/shared/lib/build-info'
 
 // Guards against repeat logs on client navigation and dev StrictMode.
 let logged = false
 
-export default function BuildInfo({ version, commit, branch, env, builtAt }: BuildInfoData) {
+export function BuildInfo({ version, commit, branch, env, builtAt }: BuildInfoData) {
   useEffect(() => {
     if (logged) return
     logged = true

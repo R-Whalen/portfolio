@@ -1,0 +1,190 @@
+// Design tokens as CSS custom properties. Ported from the approved PoC (design/explorations/06-lighting-up/tokens.css).
+// Dark is the design and lives on :root; light overrides semantic and scene tokens only.
+// This is the only partial that emits CSS for tokens; author against the aliases in abstracts/_tokens.scss.
+
+
+:root {
+  color-scheme: dark;
+
+  /* ── Primitives: UI ─────────────────────────────────────────────── */
+  /* Dusk ink: neutrals tinted toward the indigo of the upper sky (hue ~280). */
+  --ink-950: oklch(0.155 0.03 278);   /* the print mat (page) */
+  --ink-900: oklch(0.19 0.034 280);   /* poster paper */
+  --ink-850: oklch(0.225 0.038 282);  /* raised: nav once lit */
+  --ink-700: oklch(0.34 0.04 284);    /* keylines */
+  --ink-600: oklch(0.42 0.04 284);
+
+  /* Cream: lithographic paper white, warmed by the last light. */
+  --cream-100: oklch(0.94 0.026 78);
+  --cream-300: oklch(0.82 0.032 70);
+  --cream-500: oklch(0.70 0.036 62);
+
+  /* Lantern: the one warm light on the page. */
+  --lantern-300: oklch(0.9 0.11 85);
+  --lantern-400: oklch(0.85 0.135 79);
+  --lantern-600: oklch(0.7 0.13 68);
+
+  /* Ember: last light on the horizon (scene + placeholder marking only). */
+  --ember-400: oklch(0.72 0.12 40);
+
+  /* ── Primitives: scene (railway-poster plates) ──────────────────── */
+  /* Each is one flat ink. Lit side / shadow side, never gradients. */
+  --scene-sky-1: #141930;
+  --scene-sky-2: #1C2141;
+  --scene-sky-3: #2A2A4E;
+  --scene-sky-4: #443357;
+  --scene-sky-5: #6E4259;
+  --scene-sky-6: #A65A53;
+  --scene-star: #E6D7C3;
+  --scene-sun: #EBAE73;
+  --scene-cloud: #5A3B5A;
+  --scene-cloud-lit: #B4645B;
+  --scene-hills: #35294A;
+  --scene-hills-dark: #241D3A;
+  --scene-sea: #191F3D;
+  --scene-sea-glint: #343A63;
+  --scene-sun-glint: #C9805A;
+  --scene-ink: #0D1022;
+  --scene-lh: #D9BBA5;
+  --scene-lh-shade: #7F6370;
+  --scene-stone: #363050;
+  --scene-stone-shade: #26213C;
+  --scene-glass: #FFC86A;
+  --scene-halo: #FFC86A;
+  --scene-rock: #2C2743;
+  --scene-rock-shade: #1F1B33;
+  --scene-fort: #94463A;
+  --scene-fort-shade: #5E2E2E;
+  --scene-sand: #93634B;
+  --scene-sand-wet: #66454A;
+  --scene-halo-opacity: 1;
+  --scene-star-opacity: 0.75;
+
+  /* ── Semantic ───────────────────────────────────────────────────── */
+  --color-bg: var(--ink-950);
+  --color-surface: var(--ink-900);
+  --color-surface-raised: var(--ink-850);
+  --color-text: var(--cream-100);
+  --color-text-muted: var(--cream-300);
+  --color-text-subtle: var(--cream-500);
+  --color-border: var(--ink-700);
+  --color-keyline: var(--ink-600);
+  --color-accent: var(--lantern-400);
+  --color-accent-text: var(--lantern-400);
+  --color-focus: var(--lantern-300);
+  --color-selection: oklch(0.85 0.135 79 / 0.32);
+  --color-placeholder: var(--ember-400);
+  --color-lantern-off: var(--ink-600);
+  --color-lantern-on: var(--lantern-400);
+
+  /* ── Type ───────────────────────────────────────────────────────── */
+  --font-sans: var(--font-body), 'Jost', ui-sans-serif, sans-serif;
+  --font-display: var(--font-body);
+  /* Major third (1.25) from an 18px base; Jost sets small, so the base is generous. */
+  --text-xs: 0.8125rem;   /* 13px  printer's line, legal */
+  --text-sm: 0.9rem;      /* 14.4px nav */
+  --text-base: 1.125rem;  /* 18px  body */
+  --text-md: 1.406rem;    /* 22.5px lead */
+  --text-lg: 1.758rem;    /* 28px  h2 */
+  --text-xl: 2.197rem;
+  --text-poster: clamp(2.25rem, 1.2rem + 4.6vw, 5.25rem); /* ROBERT WHALEN */
+  --leading-tight: 1;
+  --leading-body: 1.6;
+  --tracking-poster: 0.13em;
+  --tracking-label: 0.02em;
+  --measure: 62ch;
+
+  /* ── Space (4px base) ───────────────────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --gutter: clamp(0.75rem, 0.4rem + 1.6vw, 2rem);
+
+  /* ── Shape: radii vary by hierarchy ─────────────────────────────── */
+  --radius-print: 3px;   /* the poster sheet */
+  --radius-art: 1px;     /* the plate inside it */
+  --radius-focus: 4px;
+  --keyline-width: 1.5px;
+
+  /* ── Motion ─────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 160ms;
+  --duration-base: 320ms;
+  --duration-slow: 700ms;
+  --duration-breathe: 5600ms;
+
+  /* ── Z ──────────────────────────────────────────────────────────── */
+  --z-nav: 10;
+  --z-skip: 20;
+
+  /* ── Component ──────────────────────────────────────────────────── */
+  --nav-height: 3.5rem;
+  --nav-bg: var(--color-bg);
+  --nav-bg-lit: var(--color-surface-raised);
+  --nav-keyline-lit: var(--color-border);
+  --poster-max: 1640px;
+  --poster-pad: clamp(0.625rem, 0.3rem + 1.1vw, 1.25rem);
+  /* Parallax depth per plate (handover §7): fraction of the plate's height it rises over one screen of scroll. */
+  --depth-sky: 0.05;
+  --depth-distance: 0.15;
+  --depth-mid: 0.35;
+  --depth-fore: 0.6;
+  --parallax-travel: -30%;
+}
+
+/* ── Light stub: design 1, "Low tide" morning. Semantic + scene remap only. ── */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: oklch(0.938 0.012 165);           /* #E6EEEA sea mist */
+  --color-surface: oklch(0.965 0.01 120);
+  --color-surface-raised: oklch(0.985 0.006 120);
+  --color-text: oklch(0.255 0.025 210);         /* #17282C */
+  --color-text-muted: oklch(0.38 0.028 205);
+  --color-text-subtle: oklch(0.47 0.03 200);
+  --color-border: oklch(0.8 0.02 190);
+  --color-keyline: oklch(0.3 0.025 210);
+  --color-accent: oklch(0.42 0.075 196);        /* CV teal, deep (#0A5A5D) */
+  --color-accent-text: oklch(0.42 0.075 196);
+  --color-focus: oklch(0.42 0.075 196);
+  --color-selection: oklch(0.53 0.09 196 / 0.22);
+  --color-placeholder: oklch(0.5 0.13 40);
+  --color-lantern-off: oklch(0.7 0.02 200);
+  --color-lantern-on: oklch(0.42 0.075 196);
+
+  --scene-sky-1: #B4D1CE;
+  --scene-sky-2: #BBD6D3;
+  --scene-sky-3: #C9E0DB;
+  --scene-sky-4: #D3E6DF;
+  --scene-sky-5: #DDEBE4;
+  --scene-sky-6: #E6F0E7;
+  --scene-sun: #FFF5D8;
+  --scene-cloud: #F8FBF7;
+  --scene-cloud-lit: #E1EBE5;
+  --scene-hills: #A9C4C0;
+  --scene-hills-dark: #7F9C99;
+  --scene-sea: #2E6E72;
+  --scene-sea-glint: #5E9C9C;
+  --scene-sun-glint: #FFF5D8;
+  --scene-ink: #1D2B2F;
+  --scene-lh: #FBF8F1;
+  --scene-lh-shade: #CFCBBF;
+  --scene-stone: #6E7B78;
+  --scene-stone-shade: #4F5A58;
+  --scene-glass: #F4D98B;
+  --scene-rock: #5E6B68;
+  --scene-rock-shade: #46514F;
+  --scene-fort: #C2603F;
+  --scene-fort-shade: #93432C;
+  --scene-sand: #E9CF9C;
+  --scene-sand-wet: #CDAE7B;
+  --scene-halo-opacity: 0;
+  --scene-star-opacity: 0;
+}

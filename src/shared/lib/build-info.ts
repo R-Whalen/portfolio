@@ -1,5 +1,5 @@
 // Server-only: import this from server code (the root layout) only.
-import pkg from '../../package.json'
+import pkg from '../../../package.json'
 
 export type BuildInfoData = {
   version: string

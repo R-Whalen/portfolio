@@ -36,3 +36,6 @@ next-env.d.ts
 # Claude Code local files
 .claude/
 .playwright-mcp/
+
+# Design explorations (proof-of-concepts, not shipped)
+/design/
