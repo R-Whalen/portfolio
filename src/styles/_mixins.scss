@@ -1,0 +1,84 @@
+@use 'variables' as *;
+@use 'sass:map';
+
+// ─── BREAKPOINTS ─────────────────────────────────────────────────────────────
+//   @include bp(md)          { ... }  min-width 768px (mobile-first)
+//   @include bp-max(md)      { ... }  max-width 767px
+//   @include bp-between(sm, lg) { ... }
+
+$breakpoints: (
+  'xs': 480px,
+  'sm': 640px,
+  'md': 768px,
+  'lg': 1024px,
+  'xl': 1280px,
+  '2xl': 1536px,
+);
+
+@mixin bp($size) {
+  $value: map.get($breakpoints, $size);
+  @if $value == null {
+    @warn "Breakpoint `#{$size}` not found. Available: #{map.keys($breakpoints)}";
+  } @else {
+    @media screen and (min-width: $value) {
+      @content;
+    }
+  }
+}
+
+@mixin bp-max($size) {
+  $value: map.get($breakpoints, $size);
+  @if $value == null {
+    @warn "Breakpoint `#{$size}` not found.";
+  } @else {
+    @media screen and (max-width: ($value - 1px)) {
+      @content;
+    }
+  }
+}
+
+@mixin bp-between($min, $max) {
+  @media screen and (min-width: map.get($breakpoints, $min)) and (max-width: (map.get($breakpoints, $max) - 1px)) {
+    @content;
+  }
+}
+
+// ─── TYPOGRAPHY ──────────────────────────────────────────────────────────────
+
+@mixin display-heading($size: $text-4xl) {
+  font-family: $font-display;
+  font-size: $size;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+@mixin body-text {
+  font-family: $font-body;
+  font-size: $text-base;
+  line-height: 1.6;
+}
+
+// ─── LAYOUT ──────────────────────────────────────────────────────────────────
+
+@mixin container {
+  width: 100%;
+  max-width: $content-width;
+  margin-inline: auto;
+  padding-inline: $gutter;
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,37 @@
+name: Release
+
+# Runs when a release is merged to master (the branch Vercel deploys to production).
+# Creates tag v<package.json version> and a GitHub Release using release-notes/v<version>.md.
+on:
+  push:
+    branches: [master]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate release metadata
+        id: meta
+        run: node scripts/validate-release.mjs | tee -a "$GITHUB_OUTPUT"
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file "release-notes/$TAG.md"
