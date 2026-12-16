@@ -23,6 +23,12 @@
   --lantern-glass: #{$color-lantern-on};
   background: $nav-bg-lit;
   border-bottom-color: $nav-keyline-lit;
+  -webkit-backdrop-filter: blur(#{$nav-blur});
+  backdrop-filter: blur(#{$nav-blur});
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: $nav-bg-lit-solid;
+  }
 }
 
 .inner {
@@ -40,8 +46,11 @@
 }
 
 .links {
-  display: flex;
-  gap: 0;
+  display: none;
+
+  @include bp(md) {
+    display: flex;
+  }
 }
 
 .home,
@@ -59,18 +68,12 @@
 }
 
 .home {
-  gap: $space-2;
-  font-weight: 500;
-  white-space: nowrap;
+  justify-content: center;
+  min-width: 44px;
 }
 
-// Tight at 320px so no link is hidden; relaxes from xs up.
 .links a {
-  padding-inline: $space-2;
-
-  @include bp(xs) {
-    padding-inline: $space-3;
-  }
+  padding-inline: $space-3;
 }
 
 .mark {
@@ -78,13 +81,11 @@
   overflow: visible;
 }
 
-.cap,
-.bar {
-  fill: $color-text-muted;
+.body {
+  fill: $color-text;
 }
 
-.home:hover .cap,
-.home:hover .bar {
+.home:hover .body {
   fill: $color-accent-text;
 }
 
