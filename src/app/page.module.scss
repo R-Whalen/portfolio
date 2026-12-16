@@ -1,0 +1,26 @@
+﻿@use 'index' as *;
+
+.main {
+  @include flex-center;
+  min-height: 100svh;
+}
+
+.inner {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.title {
+  @include display-heading($text-3xl);
+
+  @include bp(md) {
+    font-size: $text-4xl;
+  }
+}
+
+.lede {
+  color: $color-text-muted;
+  font-size: $text-lg;
+}

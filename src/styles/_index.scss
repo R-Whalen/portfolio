@@ -1,0 +1,3 @@
+// Central SCSS barrel — `@use 'index' as *;` for variables and mixins in one import
+@forward 'variables';
+@forward 'mixins';
