@@ -16,19 +16,19 @@ export function SiteHeader({ actions }: SiteHeaderProps) {
     <header className={styles.header} id={HEADER_ID}>
       <div className={styles.inner}>
         <Link className={styles.home} href="/" aria-label={`${site.name}, home`}>
-          <svg className={styles.mark} width="16" height="24" viewBox="0 0 16 24" aria-hidden="true" focusable="false">
-            <rect className={styles.body} x="7" y="0" width="2" height="2" />
-            <path className={styles.body} d="M5 5C5 3 6.5 2 8 2C9.5 2 11 3 11 5Z" />
-            <rect className={styles.body} x="4" y="5" width="8" height="1" />
-            <rect className={styles.glass} x="5" y="6" width="6" height="4" />
-            <rect className={styles.body} x="2" y="10" width="12" height="1" />
-            <rect className={styles.body} x="2" y="11" width="1" height="1" />
-            <rect className={styles.body} x="5" y="11" width="1" height="1" />
-            <rect className={styles.body} x="10" y="11" width="1" height="1" />
-            <rect className={styles.body} x="13" y="11" width="1" height="1" />
-            <rect className={styles.body} x="2" y="12" width="12" height="1" />
-            <path className={styles.body} d="M5 13H11L11.68 18H4.32Z" />
-            <path className={styles.body} d="M4.18 19H11.82L12.5 24H3.5Z" />
+          <svg className={styles.mark} width="20" height="30" viewBox="0 0 20 30" aria-hidden="true" focusable="false">
+            <rect className={styles.body} x="9" y="0" width="2" height="2" />
+            <path className={styles.body} d="M6 6C6 3.5 8 2 10 2C12 2 14 3.5 14 6Z" />
+            <rect className={styles.body} x="5" y="6" width="10" height="1" />
+            <rect className={styles.glass} x="6" y="7" width="8" height="5" />
+            <rect className={styles.body} x="2" y="12" width="16" height="1" />
+            <rect className={styles.body} x="2" y="13" width="1" height="1" />
+            <rect className={styles.body} x="6" y="13" width="1" height="1" />
+            <rect className={styles.body} x="13" y="13" width="1" height="1" />
+            <rect className={styles.body} x="17" y="13" width="1" height="1" />
+            <rect className={styles.body} x="2" y="14" width="16" height="1" />
+            <path className={styles.body} d="M6 15H14L14.93 22H5.07Z" />
+            <path className={styles.body} d="M4.93 23H15.07L16 30H4Z" />
           </svg>
         </Link>
         <div className={styles.end}>
