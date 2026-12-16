@@ -15,7 +15,11 @@ export const site = {
 } as const
 
 export const nav: readonly NavItem[] = [
-  { label: 'About', href: '#about' },
+  { label: 'About', href: '/#about' },
+  { label: 'Beliefs', href: '/#beliefs' },
+  { label: 'Now', href: '/#now' },
+  { label: 'Work', href: '/#work' },
+  { label: 'Timeline', href: '/#timeline' },
+  { label: 'Contact', href: '/#contact' },
   { label: site.cv.label, href: site.cv.href },
-  { label: 'Email', href: `mailto:${site.email}` },
 ]
