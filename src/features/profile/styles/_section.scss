@@ -1,0 +1,35 @@
+@use 'index' as *;
+
+// Every section is a keylined band on the mat: heading in a narrow left column from `lg`, content beside it.
+@mixin section {
+  @include container;
+  padding-block: $space-8;
+  border-top: 1px solid $color-border;
+  scroll-margin-top: calc(#{$nav-height} - #{$space-1});
+  display: grid;
+  gap: $space-5;
+  padding-inline: $poster-pad;
+
+  @include bp(lg) {
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
+    gap: $space-6 $space-7;
+    padding-block: $space-9;
+  }
+}
+
+@mixin print-line {
+  font-size: $text-xs;
+  letter-spacing: $tracking-label;
+  color: $color-text-subtle;
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin link {
+  color: $color-text;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: $color-accent-text;
+  }
+}

@@ -1,0 +1,46 @@
+@use 'index' as *;
+@use '../../styles/section' as s;
+
+.section {
+  @include s.section;
+  padding-block: $space-8 $space-9;
+}
+
+.copy {
+  display: grid;
+  gap: $space-4;
+  max-width: $measure;
+}
+
+.lead {
+  font-size: $text-md;
+  line-height: 1.4;
+}
+
+.email {
+  font-size: $text-md;
+  overflow-wrap: anywhere;
+
+  a {
+    @include s.link;
+    color: $color-accent-text;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 $space-5;
+
+  a {
+    @include s.link;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+.print {
+  @include s.print-line;
+  margin-inline-start: $space-1;
+}
