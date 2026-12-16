@@ -1,0 +1,39 @@
+@use 'index' as *;
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-4;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 $space-5;
+  border: $keyline-width solid $color-keyline;
+  border-radius: $radius-art;
+  background: none;
+  color: $color-text;
+  font-size: $text-sm;
+  font-weight: 500;
+  letter-spacing: $tracking-label;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $color-accent;
+    color: $color-accent-text;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      border-color $duration-fast $ease-out,
+      color $duration-fast $ease-out;
+  }
+}
+
+.status {
+  min-height: 1.5em;
+  font-size: $text-xs;
+  color: $color-text-subtle;
+  letter-spacing: $tracking-label;
+}

@@ -1,0 +1,21 @@
+@use 'index' as *;
+
+.hero {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 0 $gutter $gutter;
+  height: calc(100vh - #{$nav-height});
+  height: calc(100svh - #{$nav-height});
+  min-height: 34rem;
+  // The turning card swings wider than the page for a moment; never let that make a scrollbar.
+  overflow-x: clip;
+}
+
+.sentinel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+}

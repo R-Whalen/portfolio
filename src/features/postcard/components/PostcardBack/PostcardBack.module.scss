@@ -1,0 +1,146 @@
+@use 'index' as *;
+@use '../../styles/paper' as *;
+
+.back {
+  @include paper;
+}
+
+// The card reverse sits inside a keyline, like the plate on the front. It scrolls inside itself only on
+// very short screens, so the card never changes size.
+.frame {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  border: $keyline-width solid $color-keyline;
+  border-radius: $radius-art;
+
+  @include bp(md) {
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: none;
+  }
+}
+
+.message,
+.address {
+  display: flex;
+  flex-direction: column;
+  padding: $space-4;
+
+  @include bp(md) {
+    padding: $space-6;
+  }
+
+  @include bp(lg) {
+    padding: $space-7;
+  }
+}
+
+.message {
+  gap: $space-3;
+}
+
+.address {
+  gap: $space-3;
+  justify-content: space-between;
+  border-top: 1px solid $color-keyline;
+
+  @include bp(md) {
+    border-top: 0;
+    border-inline-start: 1px solid $color-keyline;
+  }
+}
+
+.heading {
+  max-width: 16ch;
+  margin-bottom: $space-2;
+  font-size: $text-lg;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+
+  @include bp(md) {
+    font-size: $text-xl;
+  }
+
+  @include bp(lg) {
+    font-size: clamp(#{$text-xl}, 1rem + 2.2vw, 3.25rem);
+  }
+
+  &:focus-visible {
+    outline-offset: 6px;
+  }
+}
+
+.note {
+  max-width: 44ch;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: $color-text-muted;
+  text-wrap: pretty;
+
+  @include bp(md) {
+    font-size: $text-base;
+    line-height: $leading-body;
+  }
+
+  @include bp(lg) {
+    font-size: $text-md;
+    line-height: 1.5;
+  }
+}
+
+.sign {
+  font-weight: 500;
+}
+
+.turnBack {
+  margin-top: auto;
+  margin-inline-start: calc(#{$space-1} * -1);
+}
+
+.marks {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: calc(#{$space-6} * -1);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+  color: $color-text-muted;
+}
+
+.line {
+  min-height: 2rem;
+
+  @include bp(lg) {
+    min-height: 3rem;
+  }
+
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: $space-1;
+  border-bottom: 1px solid $color-keyline;
+  font-size: $text-base;
+
+  @include bp(lg) {
+    font-size: $text-md;
+  }
+}
+
+.blank {
+  @include bp-max(md) {
+    display: none;
+  }
+}
+
+.url {
+  color: $color-text;
+  user-select: all;
+}

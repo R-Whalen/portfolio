@@ -1,0 +1,63 @@
+@use 'index' as *;
+
+$half-turn: calc(#{$duration-slow} / 2);
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: $poster-max;
+  height: 100%;
+  perspective: 3200px;
+}
+
+.flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform $duration-slow $ease-out;
+  }
+}
+
+.card[data-flipped='true'] .flipper {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+// The hidden face also leaves the accessibility tree (visibility), at the half-turn so the swap isn't seen.
+.front,
+.back {
+  visibility: visible;
+}
+
+.back,
+.card[data-flipped='true'] .front {
+  visibility: hidden;
+  transition: visibility 0s linear $half-turn;
+}
+
+.card[data-flipped='true'] .back {
+  visibility: visible;
+  transition: none;
+}
+
+// The global reduced-motion rule leaves 0.01ms transitions; on descendants that would keep the revealed
+// face "hidden" for a frame, and focus can't move to it until it is visible.
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .face * {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

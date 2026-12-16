@@ -1,0 +1,63 @@
+@use 'index' as *;
+@use '../../styles/paper' as *;
+
+.poster {
+  @include paper;
+  display: flex;
+  flex-direction: column;
+}
+
+.band {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-4;
+  align-items: end;
+  padding-top: $space-5;
+  padding-inline: $space-1;
+
+  @include bp(md) {
+    grid-template-columns: 1fr auto;
+    gap: $space-6;
+  }
+}
+
+.name {
+  font-size: $text-poster;
+  font-weight: 600;
+  line-height: $leading-tight;
+  letter-spacing: $tracking-poster;
+  // The last letter carries trailing tracking; cancel it so the name sits flush.
+  margin-inline-end: calc(#{$tracking-poster} * -1);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.sub {
+  margin-top: $space-3;
+  max-width: 40ch;
+  font-size: clamp(#{$text-base}, 0.85rem + 0.9vw, #{$text-md});
+  line-height: 1.35;
+  color: $color-text-muted;
+  text-wrap: pretty;
+}
+
+.aside {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-5;
+
+  @include bp(md) {
+    justify-content: flex-end;
+  }
+}
+
+.flip {
+  min-height: 44px;
+  display: flex;
+  align-items: flex-end;
+
+  @include bp(md) {
+    order: -1;
+  }
+}

@@ -1,0 +1,21 @@
+@use 'index' as *;
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 $space-1;
+  border: 0;
+  background: none;
+  color: $color-text-muted;
+  font-size: $text-sm;
+  letter-spacing: $tracking-label;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+
+  &:hover {
+    color: $color-accent-text;
+  }
+}

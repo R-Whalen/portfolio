@@ -1,0 +1,57 @@
+@use 'index' as *;
+
+.stamp {
+  width: 3.25rem;
+  height: auto;
+  aspect-ratio: 72 / 88;
+  flex: none;
+  overflow: visible;
+
+  @include bp(md) {
+    width: 5.5rem;
+  }
+
+  @include bp(lg) {
+    width: 7.5rem;
+  }
+}
+
+.paper {
+  fill: var(--scene-star);
+}
+
+.sky {
+  fill: var(--scene-sky-3);
+}
+
+.skyLow {
+  fill: var(--scene-sky-6);
+}
+
+.sea {
+  fill: var(--scene-sea);
+}
+
+.rock {
+  fill: var(--scene-rock);
+}
+
+.lighthouse {
+  fill: var(--scene-lh);
+}
+
+.shade {
+  fill: var(--scene-lh-shade);
+}
+
+.glass {
+  fill: var(--scene-glass);
+}
+
+.ink {
+  fill: var(--scene-ink);
+}
+
+.hole {
+  fill: $color-surface;
+}
