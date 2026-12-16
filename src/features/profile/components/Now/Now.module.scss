@@ -14,8 +14,6 @@
   max-width: $measure;
   display: grid;
   gap: $space-3;
-  padding-inline-start: $space-4;
-  border-inline-start: $keyline-width solid $color-keyline;
   color: $color-text-muted;
 }
 
