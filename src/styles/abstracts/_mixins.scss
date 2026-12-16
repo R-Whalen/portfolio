@@ -10,7 +10,6 @@
   white-space: nowrap;
 }
 
-// Content column: centred, capped at the poster width, with the page gutter.
 @mixin container {
   width: min(100% - 2 * #{$gutter}, #{$poster-max});
   margin-inline: auto;

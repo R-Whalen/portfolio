@@ -6,7 +6,6 @@ import styles from './SiteHeader.module.scss'
 const HEADER_ID = 'site-header'
 
 type SiteHeaderProps = {
-  /** Controls at the end of the bar (the root layout passes the theme toggle). */
   actions?: React.ReactNode
 }
 

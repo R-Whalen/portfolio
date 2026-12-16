@@ -1,4 +1,3 @@
-// Design tokens as CSS custom properties. Ported from the approved PoC (design/explorations/06-lighting-up/tokens.css).
 // Dark is the design and lives on :root; light overrides semantic and scene tokens only.
 // This is the only partial that emits CSS for tokens; author against the aliases in abstracts/_tokens.scss.
 
@@ -6,12 +5,11 @@
 :root {
   color-scheme: dark;
 
-  /* ── Primitives: UI ─────────────────────────────────────────────── */
   /* Dusk ink: neutrals tinted toward the indigo of the upper sky (hue ~280). */
-  --ink-950: oklch(0.155 0.03 278);   /* the print mat (page) */
-  --ink-900: oklch(0.19 0.034 280);   /* poster paper */
-  --ink-850: oklch(0.225 0.038 282);  /* raised: nav once lit */
-  --ink-700: oklch(0.34 0.04 284);    /* keylines */
+  --ink-950: oklch(0.155 0.03 278);
+  --ink-900: oklch(0.19 0.034 280);
+  --ink-850: oklch(0.225 0.038 282);
+  --ink-700: oklch(0.34 0.04 284);
   --ink-600: oklch(0.42 0.04 284);
 
   /* Cream: lithographic paper white, warmed by the last light. */
@@ -27,7 +25,6 @@
   /* Ember: last light on the horizon (scene + placeholder marking only). */
   --ember-400: oklch(0.72 0.12 40);
 
-  /* ── Primitives: scene (railway-poster plates) ──────────────────── */
   /* Each is one flat ink. Lit side / shadow side, never gradients. */
   --scene-sky-1: #141930;
   --scene-sky-2: #1C2141;
@@ -66,7 +63,6 @@
   --scene-ray: #FFF8E4;
   --scene-ray-opacity: 0.42;
 
-  /* ── Semantic ───────────────────────────────────────────────────── */
   --color-bg: var(--ink-950);
   --color-surface: var(--ink-900);
   --color-surface-raised: var(--ink-850);
@@ -83,24 +79,22 @@
   --color-lantern-off: var(--ink-600);
   --color-lantern-on: var(--lantern-400);
 
-  /* ── Type ───────────────────────────────────────────────────────── */
   --font-sans: var(--font-body), 'Jost', ui-sans-serif, sans-serif;
   --font-display: var(--font-body);
   /* Major third (1.25) from an 18px base; Jost sets small, so the base is generous. */
-  --text-xs: 0.8125rem;   /* 13px  printer's line, legal */
-  --text-sm: 0.9rem;      /* 14.4px nav */
-  --text-base: 1.125rem;  /* 18px  body */
-  --text-md: 1.406rem;    /* 22.5px lead */
-  --text-lg: 1.758rem;    /* 28px  h2 */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9rem;
+  --text-base: 1.125rem;
+  --text-md: 1.406rem;
+  --text-lg: 1.758rem;
   --text-xl: 2.197rem;
-  --text-poster: clamp(2.25rem, 1.2rem + 4.6vw, 5.25rem); /* ROBERT WHALEN */
+  --text-poster: clamp(2.25rem, 1.2rem + 4.6vw, 5.25rem);
   --leading-tight: 1;
   --leading-body: 1.6;
   --tracking-poster: 0.13em;
   --tracking-label: 0.02em;
   --measure: 62ch;
 
-  /* ── Space (4px base) ───────────────────────────────────────────── */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -112,26 +106,22 @@
   --space-9: 6rem;
   --gutter: clamp(0.75rem, 0.4rem + 1.6vw, 2rem);
 
-  /* ── Shape: radii vary by hierarchy ─────────────────────────────── */
-  --radius-print: 3px;   /* the poster sheet */
-  --radius-art: 1px;     /* the plate inside it */
+  --radius-print: 3px;
+  --radius-art: 1px;
   --radius-focus: 4px;
   --keyline-width: 1.5px;
 
-  /* ── Motion ─────────────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 160ms;
   --duration-base: 320ms;
   --duration-slow: 700ms;
   --duration-breathe: 5600ms;
-  --duration-theme: 450ms;   /* theme crossfade */
+  --duration-theme: 450ms;
 
-  /* ── Z ──────────────────────────────────────────────────────────── */
   --z-nav: 10;
   --z-skip: 20;
 
-  /* ── Component ──────────────────────────────────────────────────── */
   --nav-height: 3.5rem;
   --nav-bg: var(--color-bg);
   --nav-bg-lit: var(--color-surface-raised);
@@ -146,19 +136,18 @@
   --parallax-travel: -30%;
 }
 
-/* ── Light stub: design 1, "Low tide" morning. Semantic + scene remap only. ── */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --color-bg: oklch(0.938 0.012 165);           /* #E6EEEA sea mist */
+  --color-bg: oklch(0.938 0.012 165);
   --color-surface: oklch(0.965 0.01 120);
   --color-surface-raised: oklch(0.985 0.006 120);
-  --color-text: oklch(0.255 0.025 210);         /* #17282C */
+  --color-text: oklch(0.255 0.025 210);
   --color-text-muted: oklch(0.38 0.028 205);
   --color-text-subtle: oklch(0.47 0.03 200);
   --color-border: oklch(0.8 0.02 190);
   --color-keyline: oklch(0.3 0.025 210);
-  --color-accent: oklch(0.42 0.075 196);        /* CV teal, deep (#0A5A5D) */
+  --color-accent: oklch(0.42 0.075 196);
   --color-accent-text: oklch(0.42 0.075 196);
   --color-focus: oklch(0.42 0.075 196);
   --color-selection: oklch(0.53 0.09 196 / 0.22);

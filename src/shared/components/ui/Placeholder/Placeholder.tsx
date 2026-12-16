@@ -1,7 +1,6 @@
 import styles from './Placeholder.module.scss'
 
 type PlaceholderProps = {
-  /** What the owner needs to supply, e.g. "hobby outside work". Rendered as `{{OWNER: …}}`. */
   children: React.ReactNode
   className?: string
 }
