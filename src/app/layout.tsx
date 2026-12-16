@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Jost } from 'next/font/google'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Analytics } from '@vercel/analytics/next'
 import '@/styles/globals.scss'
-import BuildInfo from '@/components/BuildInfo/BuildInfo'
-import { getBuildInfo } from '@/lib/build-info'
+import { BuildInfo } from '@/shared/components/BuildInfo/BuildInfo'
+import { getBuildInfo } from '@/shared/lib/build-info'
 
-// Placeholder typeface; both roles share Inter until the visual direction is set.
-const inter = Inter({
+// Jost is the only face; --font-display aliases --font-body in styles/base/_root.scss.
+const jost = Jost({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-body',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={inter.variable} style={{ ['--font-display' as string]: 'var(--font-body)' }}>
+    <html lang="en-GB" className={jost.variable}>
       <body>
         {children}
         <SpeedInsights />
