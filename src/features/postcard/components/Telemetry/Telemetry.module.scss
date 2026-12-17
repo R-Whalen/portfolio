@@ -20,12 +20,8 @@
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0 $space-3;
-}
-
-.head .link {
-  margin-inline-start: auto;
 }
 
 .heading {
@@ -45,10 +41,61 @@
   }
 }
 
+.summary {
+  font-size: $text-xs;
+  font-weight: 500;
+  color: $color-text;
+
+  @include bp(md) {
+    display: none;
+  }
+}
+
+.toggle {
+  margin-inline-start: auto;
+  min-height: 1.75rem;
+  padding: 0 $space-1;
+  border-bottom: 1px solid currentcolor;
+  font-size: $text-xs;
+  font-weight: 600;
+  letter-spacing: $tracking-poster;
+  text-transform: uppercase;
+  color: $color-text;
+
+  &:hover {
+    color: $color-accent-text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-focus;
+    outline-offset: 2px;
+  }
+
+  // Widens the tap area to 44px without adding height to the collapsed row.
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+  }
+
+  @include bp(md) {
+    display: none;
+  }
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: $space-1 $space-3;
+
+  // Collapsed by default on a phone, driven by CSS alone so there is no flash while the page hydrates.
+  @include bp-max(md) {
+    .ticket[data-open='false'] & {
+      display: none;
+    }
+  }
 
   @include bp(md) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -116,24 +163,5 @@
   [data-rating='poor'] > & {
     border-radius: 0;
     transform: rotate(45deg);
-  }
-}
-
-.link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.25rem;
-  font-size: $text-xs;
-  color: $color-text;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-
-  &:focus-visible {
-    outline: 2px solid $color-focus;
-    outline-offset: 2px;
-  }
-
-  @media (pointer: coarse) {
-    min-height: 44px;
   }
 }

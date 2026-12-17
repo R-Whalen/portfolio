@@ -33,14 +33,6 @@
   gap: 0 $space-5;
 
   a {
-    @include s.link;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+    @include quiet-link;
   }
-}
-
-.print {
-  @include s.print-line;
-  margin-inline-start: $space-1;
 }

@@ -1,0 +1,27 @@
+@use 'index' as *;
+
+// Kalam sets large for its point size, so these sizes sit a step under what Jost needed.
+@mixin hand-note {
+  font-family: $font-hand;
+  font-size: $text-sm;
+  line-height: 1.25;
+  color: $color-text-muted;
+  text-wrap: pretty;
+
+  // A short phone (375x667) has to fit the whole back without scrolling, so the handwriting steps down a size.
+  @media (max-height: 44rem) {
+    @include bp-max(md) {
+      font-size: $text-xs;
+    }
+  }
+
+  @include bp(md) {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  @include bp(lg) {
+    font-size: $text-base;
+    line-height: 1.5;
+  }
+}

@@ -1,37 +1,296 @@
 @use 'index' as *;
 @use 'abstracts/section' as s;
 
+// A schematic line diagram. Stops sit at --at (0 to 1 along the line), set inline from the dates.
+// Vertical below xl (the content column is too narrow for horizontal labels before that), horizontal from xl.
+// The vertical line gets --run-on of extra track past the scale so the dashed ends and the curve have room.
+
+@mixin dashes($ink, $direction) {
+  background: repeating-linear-gradient($direction, $ink 0 10px, transparent 10px 18px);
+}
+
 .section {
   @include s.section;
-  padding-block: $space-7;
+}
 
-  @include bp(lg) {
-    padding-block: $space-8;
+.map {
+  --route-w: 6px;
+  --branch-offset: 2.25rem;
+  --dot: 1.125rem;
+  --terminus: 2.5rem;
+  --tick: #{$space-3};
+  --run-on: #{$space-8};
+  --line-y: 5.5rem;
+  // Vertical only: the branch keeps clear of the label of the station it leaves, and its solid run reaches past
+  // its own station, even when the dates would put both closer than the labels allow.
+  --branch-y: max(calc(var(--branch-at) * 100%), calc(var(--branch-from) * 100% + 3.5rem));
+  --branch-end: max(calc(var(--now) * 100%), calc(var(--branch-y) + var(--branch-offset) + #{$space-5}));
+
+  position: relative;
+  height: 48rem;
+
+  @include bp(xl) {
+    --run-on: 0rem;
+
+    max-width: 52rem;
+    height: 13rem;
   }
 }
 
-.list {
-  max-width: $measure;
+.track,
+.stops {
+  position: absolute;
+  inset: calc(var(--dot) / 2) 0 calc(var(--terminus) / 2 + var(--run-on)) calc(var(--terminus) / 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp(xl) {
+    inset: 0 calc(var(--terminus) / 2 + 6.5rem) 0 calc(var(--dot) / 2);
+  }
 }
 
-.row {
+.run,
+.runOn,
+.branch,
+.branchOn {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.run {
+  top: 0;
+  left: 0;
+  width: var(--route-w);
+  height: calc(var(--now) * 100%);
+  translate: -50% 0;
+  border-radius: var(--route-w);
+  background: $color-accent;
+
+  @include bp(xl) {
+    top: var(--line-y);
+    width: calc(var(--now) * 100%);
+    height: var(--route-w);
+    translate: 0 -50%;
+  }
+}
+
+.runOn {
+  @include dashes($color-accent, to bottom);
+
+  top: calc(var(--now) * 100%);
+  left: 0;
+  width: var(--route-w);
+  height: calc((1 - var(--now)) * 100% + var(--run-on));
+  translate: -50% 0;
+
+  @include bp(xl) {
+    @include dashes($color-accent, to right);
+
+    top: var(--line-y);
+    left: calc(var(--now) * 100%);
+    width: calc((1 - var(--now)) * 100%);
+    height: var(--route-w);
+    translate: 0 -50%;
+  }
+}
+
+.branch {
+  top: calc(var(--branch-y) - var(--route-w) / 2);
+  left: calc(var(--route-w) / -2);
+  width: calc(var(--branch-offset) + var(--route-w));
+  height: calc(var(--branch-end) - var(--branch-y) + var(--route-w) / 2);
+  border-top: var(--route-w) solid $color-route-branch;
+  border-right: var(--route-w) solid $color-route-branch;
+  border-top-right-radius: calc(var(--branch-offset) + var(--route-w) / 2);
+
+  @include bp(xl) {
+    top: calc(var(--line-y) - var(--route-w) / 2);
+    left: calc(var(--branch-at) * 100% - var(--route-w) / 2);
+    width: calc((var(--now) - var(--branch-at)) * 100% + var(--route-w) / 2);
+    height: calc(var(--branch-offset) + var(--route-w));
+    border: 0;
+    border-bottom: var(--route-w) solid $color-route-branch;
+    border-left: var(--route-w) solid $color-route-branch;
+    border-radius: 0 0 0 calc(var(--branch-offset) + var(--route-w) / 2);
+  }
+}
+
+.branchOn {
+  @include dashes($color-route-branch, to bottom);
+
+  top: var(--branch-end);
+  left: var(--branch-offset);
+  width: var(--route-w);
+  height: $space-7;
+  translate: -50% 0;
+  // The branch has no terminus of its own, so it fades out rather than stopping dead.
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+
+  @include bp(xl) {
+    @include dashes($color-route-branch, to right);
+
+    mask-image: linear-gradient(to right, #000 30%, transparent);
+
+    top: calc(var(--line-y) + var(--branch-offset));
+    left: calc(var(--now) * 100%);
+    width: $space-6;
+    height: var(--route-w);
+    translate: 0 -50%;
+  }
+}
+
+.stop {
+  position: absolute;
+  top: calc(var(--at) * 100%);
+  left: 0;
+
+  &[data-line='branch'] {
+    top: calc(var(--branch-y) + var(--branch-offset));
+    left: var(--branch-offset);
+  }
+
+  &[data-kind='terminus'] {
+    top: calc(100% + var(--run-on));
+  }
+
+  @include bp(xl) {
+    top: var(--line-y);
+    left: calc(var(--at) * 100%);
+
+    &[data-line='branch'] {
+      top: calc(var(--line-y) + var(--branch-offset));
+      left: calc(var(--at) * 100% + var(--branch-offset));
+    }
+
+    &[data-kind='terminus'] {
+      top: var(--line-y);
+    }
+  }
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: var(--dot);
+  height: var(--dot);
+  translate: -50% -50%;
+  border: 4px solid $color-text;
+  border-radius: 50%;
+  background: $color-bg;
+
+  [data-kind='minor'] > & {
+    width: var(--tick);
+    height: var(--route-w);
+    translate: 0 -50%;
+    border: 0;
+    border-radius: 0;
+    background: $color-accent;
+
+    @include bp(xl) {
+      width: var(--route-w);
+      height: var(--tick);
+      translate: -50% -100%;
+    }
+
+    @include bp(xl) {
+      [data-side='below'] > & {
+        translate: -50% 0;
+      }
+    }
+  }
+
+  [data-kind='terminus'] > & {
+    @include flex-center;
+
+    width: var(--terminus);
+    height: var(--terminus);
+    border: 3px dashed $color-accent;
+    color: $color-accent-text;
+    font-size: $text-md;
+    font-weight: 600;
+    line-height: 1;
+  }
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: $space-5;
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  gap: $space-4;
-  padding-block: $space-3;
-  border-bottom: 1px solid $color-border;
+  gap: 0.1em;
+  width: max-content;
+  max-width: min(15rem, calc(100vw - 9rem));
+  translate: 0 -0.75em;
 
-  &:first-child {
-    padding-top: 0;
+  [data-kind='minor'] > & {
+    left: calc(var(--tick) + #{$space-2});
+  }
+
+  [data-stacked] > & {
+    translate: 0 calc(-0.75em + 2.75rem);
+  }
+
+  [data-kind='terminus'] > & {
+    left: calc(var(--terminus) / 2 + #{$space-3});
+    translate: 0 -50%;
+  }
+
+  @include bp(xl) {
+    max-width: 8.5rem;
+    translate: none;
+
+    [data-side='above'] > & {
+      top: auto;
+      bottom: calc(var(--dot) / 2 + #{$space-3});
+      left: calc(var(--dot) / -2);
+    }
+
+    [data-side='below'] > & {
+      top: calc(var(--dot) / 2 + #{$space-2});
+      left: calc(var(--dot) / -2);
+    }
+
+    [data-kind='minor'] > & {
+      max-width: 7rem;
+    }
+
+    [data-kind='minor'][data-side='above'] > & {
+      bottom: calc(var(--tick) + #{$space-2});
+      left: calc(var(--route-w) / -2);
+    }
+
+    [data-kind='minor'][data-side='below'] > & {
+      top: calc(var(--tick) + #{$space-2});
+      left: calc(var(--route-w) / -2);
+      translate: none;
+    }
+
+    [data-kind='terminus'] > & {
+      top: 0;
+      bottom: auto;
+      left: calc(var(--terminus) / 2 + #{$space-3});
+      translate: 0 -50%;
+    }
   }
 }
 
-.when {
-  @include s.print-line;
-  font-size: $text-sm;
-  padding-top: 0.15em;
+.name {
+  color: $color-text;
+  font-weight: 500;
+  line-height: 1.25;
+
+  [data-kind='minor'] & {
+    color: $color-text-muted;
+    font-size: $text-sm;
+    font-weight: 400;
+  }
 }
 
-.what {
-  color: $color-text-muted;
+.meta {
+  @include s.print-line;
+
+  line-height: 1.35;
 }

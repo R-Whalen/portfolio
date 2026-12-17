@@ -21,6 +21,21 @@
   border-radius: $radius-focus;
 }
 
+// Secondary actions share one look on the postcard and in the contact section.
+@mixin quiet-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: $color-text-muted;
+  font-size: $text-sm;
+  letter-spacing: $tracking-label;
+  text-decoration: none;
+
+  &:hover {
+    color: $color-accent-text;
+  }
+}
+
 @mixin flex-center {
   display: flex;
   align-items: center;

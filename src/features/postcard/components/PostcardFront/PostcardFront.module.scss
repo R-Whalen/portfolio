@@ -41,6 +41,46 @@
   text-wrap: pretty;
 }
 
+// Sits above the full-face turn-over button, so a press on a link follows the link and never turns the card.
+.actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-5;
+  margin-top: $space-4;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-bottom: $space-1;
+  border-bottom: $keyline-width solid currentcolor;
+  color: $color-text;
+  font-size: $text-sm;
+  font-weight: 600;
+  letter-spacing: $tracking-poster;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  &:hover {
+    border-bottom-color: $color-accent;
+    color: $color-accent-text;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      border-color $duration-fast $ease-out,
+      color $duration-fast $ease-out;
+  }
+}
+
+.secondary {
+  @include quiet-link;
+}
+
 .aside {
   display: flex;
   align-items: flex-end;

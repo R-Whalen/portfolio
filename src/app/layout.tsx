@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Jost } from 'next/font/google'
+import { Jost, Kalam } from 'next/font/google'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Analytics } from '@vercel/analytics/next'
 import '@/styles/globals.scss'
@@ -15,6 +15,15 @@ const jost = Jost({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-body',
+})
+
+// The postcard's handwriting. Only the turned-over back uses it, so it stays off the critical path of the front.
+const kalam = Kalam({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-hand',
 })
 
 const description = 'Software engineer in Liverpool. Fast, well-made things for the web, from the front end down.'
@@ -47,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     // suppressHydrationWarning: the inline script sets data-theme on <html> before React hydrates.
-    <html lang="en-GB" className={jost.variable} suppressHydrationWarning>
+    <html lang="en-GB" className={`${jost.variable} ${kalam.variable}`} suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#090b19" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

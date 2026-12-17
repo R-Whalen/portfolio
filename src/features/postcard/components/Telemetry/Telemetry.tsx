@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { useId, useState } from 'react'
 import { useTelemetry, type Rating, type Reading, type VitalName } from '../../hooks/useTelemetry'
 import styles from './Telemetry.module.scss'
 
@@ -76,20 +76,36 @@ function Figure({ label, value }: { label: string; value: string | null }) {
 
 export function Telemetry() {
   const { vitals, weight, connection } = useTelemetry()
+  const [open, setOpen] = useState(false)
+  const gridId = useId()
   const about = weight?.approximate ? 'About ' : ''
+  const lit = vitals.lcp
 
   return (
-    <section className={styles.ticket} aria-labelledby="telemetry-heading">
+    <section className={styles.ticket} aria-labelledby="telemetry-heading" data-open={open}>
       <div className={styles.head}>
         <h3 className={styles.heading} id="telemetry-heading">
           This page, right now
         </h3>
         <p className={styles.intro}>Measured in your browser as you read.</p>
-        <Link href="/colophon" className={styles.link}>
-          How this site is built
-        </Link>
+        {lit && (
+          <p className={styles.summary}>
+            Lit in <span className="tabular">{VITALS[0].format(lit.value)}</span>
+            <span aria-hidden="true"> s</span>
+            <span className="visually-hidden"> seconds</span>
+          </p>
+        )}
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-expanded={open}
+          aria-controls={gridId}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? 'Hide' : 'Show'}
+        </button>
       </div>
-      <dl className={styles.grid}>
+      <dl className={styles.grid} id={gridId}>
         {VITALS.map((spec) => (
           <Vital key={spec.name} spec={spec} reading={vitals[spec.name]} />
         ))}
