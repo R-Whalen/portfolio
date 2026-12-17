@@ -146,6 +146,11 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
     opacity: calc(var(--scene-halo-opacity) * var(--o, 1));
   }
 
+  // The promenade lamp comes on before the lighthouse, so it reads its own slice of the dusk number.
+  :global(.halo-lamp) {
+    --scene-halo-opacity: var(--scene-lamp-opacity);
+  }
+
   :global(.s-hills-dark) {
     stroke: var(--scene-hills-dark);
   }
