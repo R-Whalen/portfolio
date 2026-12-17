@@ -13,6 +13,8 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
   // The 3D-transformed plates win hit-testing over the front's turn-over button while the card is tilted.
   pointer-events: none;
   container-type: size;
+  // Keeps the negative z-indices of the sky and star plates inside the scene.
+  isolation: isolate;
   border: $keyline-width solid $color-keyline;
   border-radius: $radius-art;
 
@@ -83,6 +85,12 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
   }
 }
 
+@container (width < 40rem) {
+  .scene :global(.star-extra) {
+    display: none;
+  }
+}
+
 @container (aspect-ratio < 0.9) {
   .compact {
     display: none;
@@ -103,7 +111,19 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
     display: block;
   }
 
+  // One star field serves all three sets, so it is layered between each set's sky bands and everything else by
+  // z-index rather than source order.
   :global(.plate--sky) {
+    --depth: var(--depth-sky);
+    z-index: -2;
+  }
+
+  :global(.plate--stars) {
+    --depth: var(--depth-sky);
+    z-index: -1;
+  }
+
+  :global(.plate--heavens) {
     --depth: var(--depth-sky);
   }
 
