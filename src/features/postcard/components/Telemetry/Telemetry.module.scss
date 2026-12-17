@@ -1,0 +1,139 @@
+@use 'index' as *;
+
+// A printed ticket stub along the foot of the card: perforated top edge, ledger grid, poster type.
+.ticket {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: $space-1;
+  padding: $space-1 $space-4 $space-2;
+  border-top: 1px dashed $color-keyline;
+
+  @include bp(md) {
+    padding: $space-1 $space-6;
+  }
+
+  @include bp(lg) {
+    padding: $space-4 $space-7;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 $space-3;
+}
+
+.head .link {
+  margin-inline-start: auto;
+}
+
+.heading {
+  font-size: $text-xs;
+  font-weight: 600;
+  letter-spacing: $tracking-label;
+  text-transform: uppercase;
+}
+
+.intro {
+  display: none;
+  font-size: $text-xs;
+  color: $color-text-subtle;
+
+  @include bp(md) {
+    display: block;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $space-1 $space-3;
+
+  @include bp(md) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: $space-1 $space-4;
+  }
+}
+
+.cell {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding-top: $space-1;
+  border-top: 1px solid $color-keyline;
+}
+
+.label {
+  font-size: $text-xs;
+  letter-spacing: $tracking-label;
+  color: $color-text-subtle;
+}
+
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: $space-2;
+  margin: 0;
+  font-size: $text-sm;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: $color-text;
+}
+
+.waiting {
+  font-size: $text-xs;
+  font-weight: 400;
+  color: $color-text-subtle;
+}
+
+// Shape and word both carry the rating, so colour is never the only signal.
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-xs;
+  font-weight: 400;
+  color: $color-text-muted;
+}
+
+.shape {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+
+  [data-rating='good'] > & {
+    background: currentcolor;
+  }
+
+  [data-rating='needs-improvement'] > & {
+    background: linear-gradient(90deg, currentcolor 50%, transparent 50%);
+  }
+
+  [data-rating='poor'] > & {
+    border-radius: 0;
+    transform: rotate(45deg);
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.25rem;
+  font-size: $text-xs;
+  color: $color-text;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:focus-visible {
+    outline: 2px solid $color-focus;
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}

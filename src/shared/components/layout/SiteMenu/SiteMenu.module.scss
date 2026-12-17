@@ -1,0 +1,59 @@
+@use 'index' as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 $space-3;
+  border: 0;
+  background: none;
+  font-size: $text-sm;
+  color: $color-text-muted;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    color: $color-accent-text;
+  }
+
+  @include bp(md) {
+    display: none;
+  }
+}
+
+// Popovers live in the top layer, so the header's backdrop-filter does not trap this fixed box.
+.panel {
+  inset: $nav-height 0 auto 0;
+  width: auto;
+  max-height: calc(100svh - #{$nav-height});
+  margin: 0;
+  padding-block: $space-2 $space-4;
+  overflow-y: auto;
+  border: 0;
+  border-bottom: 1px solid $nav-keyline-lit;
+  background: $nav-bg-lit-solid;
+  color: $color-text;
+
+  @include bp(md) {
+    display: none;
+  }
+}
+
+.links {
+  @include container;
+  display: flex;
+  flex-direction: column;
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: $text-base;
+    color: $color-text;
+    text-decoration: none;
+
+    &:hover {
+      color: $color-accent-text;
+    }
+  }
+}
