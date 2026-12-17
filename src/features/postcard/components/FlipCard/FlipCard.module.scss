@@ -1,6 +1,8 @@
 @use 'index' as *;
 
 $half-turn: calc(#{$duration-slow} / 2);
+$tilt-max: 4deg;
+$nudge-duration: 900ms;
 
 .card {
   position: relative;
@@ -8,6 +10,43 @@ $half-turn: calc(#{$duration-slow} / 2);
   max-width: $poster-max;
   height: 100%;
   perspective: 3200px;
+}
+
+.tilt,
+.nudge {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+// The tilt lives outside the flipper so the back isn't mirrored and the two rotations compose.
+// --tilt-x/--tilt-y are already smoothed by FlipCard, so no transition here. Unset (touch, reduced motion) means 0.
+.tilt {
+  transform: rotateX(calc(var(--tilt-y, 0) * #{-$tilt-max})) rotateY(calc(var(--tilt-x, 0) * #{$tilt-max}));
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale $duration-fast $ease-out;
+  }
+}
+
+.card:has([data-flip-trigger]:active) .tilt {
+  scale: 0.99;
+}
+
+.nudge[data-nudging='true'] {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: nudge $nudge-duration $ease-out;
+  }
+}
+
+@keyframes nudge {
+  35% {
+    transform: rotateX(3deg) rotateY(-6deg);
+  }
+
+  68% {
+    transform: rotateX(-0.8deg) rotateY(1.2deg);
+  }
 }
 
 .flipper {
@@ -59,5 +98,33 @@ $half-turn: calc(#{$duration-slow} / 2);
   .face * {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
+  }
+}
+
+// A faint light shift across the paper, following the tilt. Only translated and faded, so it stays on the compositor.
+.sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: $radius-print;
+  pointer-events: none;
+  opacity: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.1), transparent);
+    transform: translate(calc(var(--tilt-x, 0) * 22%), calc(var(--tilt-y, 0) * 22%));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sheen {
+    transition: opacity $duration-base $ease-out;
+  }
+
+  .card:hover:not([data-flipped='true']) .sheen {
+    opacity: 1;
   }
 }
