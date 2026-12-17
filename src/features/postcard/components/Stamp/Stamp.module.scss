@@ -1,19 +1,11 @@
 @use 'index' as *;
 
 .stamp {
-  width: 2.75rem;
+  width: var(--stamp-width);
   height: auto;
   aspect-ratio: 72 / 88;
   flex: none;
   overflow: visible;
-
-  @include bp(md) {
-    width: 5.5rem;
-  }
-
-  @include bp(lg) {
-    width: 7.5rem;
-  }
 }
 
 .paper {
