@@ -16,9 +16,14 @@ export function TurnOverButton() {
   if (!hydrated) return null
 
   return (
-    <button ref={triggerRef} type="button" className={styles.control} onClick={turnOver}>
-      Turn over
-    </button>
+    <button
+      ref={triggerRef}
+      type="button"
+      className={styles.cover}
+      data-flip-trigger
+      aria-label="Turn the postcard over"
+      onClick={turnOver}
+    />
   )
 }
 
@@ -26,7 +31,7 @@ export function TurnBackButton() {
   const { turnBack } = useFlip()
 
   return (
-    <button type="button" className={styles.control} onClick={turnBack}>
+    <button type="button" className={styles.turnBack} onClick={turnBack}>
       Turn back
     </button>
   )

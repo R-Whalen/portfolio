@@ -21,7 +21,7 @@ const description = 'Software engineer in Liverpool. Fast, well-made things for 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: 'Robert Whalen, software engineer in Liverpool',
+    default: 'Robert Whalen',
     template: '%s | Robert Whalen',
   },
   description,

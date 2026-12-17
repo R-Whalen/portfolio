@@ -13,13 +13,13 @@
   overflow-y: auto;
   display: grid;
   grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto auto;
   border: $keyline-width solid $color-keyline;
   border-radius: $radius-art;
 
   @include bp(md) {
     grid-template-columns: 3fr 2fr;
-    grid-template-rows: none;
+    grid-template-rows: 1fr auto;
   }
 }
 
@@ -30,7 +30,7 @@
   padding: $space-4;
 
   @include bp(md) {
-    padding: $space-6;
+    padding: $space-5 $space-6;
   }
 
   @include bp(lg) {
@@ -95,11 +95,6 @@
 
 .sign {
   font-weight: 500;
-}
-
-.turnBack {
-  margin-top: auto;
-  margin-inline-start: calc(#{$space-1} * -1);
 }
 
 .marks {

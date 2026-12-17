@@ -51,13 +51,3 @@
     justify-content: flex-end;
   }
 }
-
-.flip {
-  min-height: 44px;
-  display: flex;
-  align-items: flex-end;
-
-  @include bp(md) {
-    order: -1;
-  }
-}
