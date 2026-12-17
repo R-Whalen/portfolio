@@ -1,0 +1,21 @@
+@use 'index' as *;
+
+// Owner asked for semi-translucent text. 0.72 on the subtle colour keeps about 3:1 in light (the tighter theme).
+.mark {
+  opacity: 0.72;
+  position: fixed;
+  right: max(#{$space-2}, env(safe-area-inset-right));
+  bottom: max(#{$space-2}, env(safe-area-inset-bottom));
+  z-index: $z-version;
+  margin: 0;
+  color: $color-text-subtle;
+  font-size: $text-xs;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+
+  @media print {
+    display: none;
+  }
+}
