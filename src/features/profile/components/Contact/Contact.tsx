@@ -21,7 +21,7 @@ export function Contact() {
           </li>
           <li>
             <a href={site.cv.href}>
-              CV <span className={styles.print}>(PDF, {site.cv.sizeKb} kB)</span>
+              {site.cv.label} (PDF, {site.cv.sizeKb} kB)
             </a>
           </li>
         </ul>

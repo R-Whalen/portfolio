@@ -2,6 +2,8 @@ import { site } from '@/config/site'
 import styles from './SiteFooter.module.scss'
 
 export function SiteFooter() {
+  const year = new Date().getFullYear()
+
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -21,8 +23,28 @@ export function SiteFooter() {
           <li>
             <a href={`mailto:${site.email}`}>Email</a>
           </li>
+          <li>
+            <a href={site.cv.href}>
+              {site.cv.label}
+              <span className="visually-hidden">
+                {' '}
+                (PDF, {site.cv.sizeKb} kB)
+              </span>
+            </a>
+          </li>
         </ul>
-        <p className={styles.print}>Built in Liverpool with Next.js.</p>
+        <div className={styles.print}>
+          <p>
+            This service terminates here.{' '}
+            <a className={styles.top} href="#top">
+              Return to the start
+              <span aria-hidden="true"> ↑</span>
+            </a>
+          </p>
+          <p>
+            © {year} {site.name}
+          </p>
+        </div>
       </div>
     </footer>
   )

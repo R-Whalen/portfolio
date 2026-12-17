@@ -14,7 +14,7 @@ export function SiteMenu({ children }: { children: React.ReactNode }) {
     const element = panel.current
     if (!element) return
     const onToggle = (event: Event) => setOpen((event as ToggleEvent).newState === 'open')
-    element.addEventListener('toggle', onToggle)
+    element.addEventListener('beforetoggle', onToggle)
 
     // The inline links take over from md up, so an open panel must not outlive the breakpoint.
     const wide = window.matchMedia(WIDE_QUERY)
@@ -24,15 +24,24 @@ export function SiteMenu({ children }: { children: React.ReactNode }) {
     wide.addEventListener('change', closeWhenWide)
 
     return () => {
-      element.removeEventListener('toggle', onToggle)
+      element.removeEventListener('beforetoggle', onToggle)
       wide.removeEventListener('change', closeWhenWide)
     }
   }, [])
 
   return (
     <>
-      <button type="button" className={styles.button} popoverTarget={PANEL_ID} aria-expanded={open}>
-        Menu
+      <button
+        type="button"
+        className={styles.button}
+        popoverTarget={PANEL_ID}
+        aria-expanded={open}
+        aria-label="Menu"
+      >
+        <span className={styles.icon} aria-hidden="true">
+          <span className={styles.bar} />
+          <span className={styles.bar} />
+        </span>
       </button>
       <div
         ref={panel}

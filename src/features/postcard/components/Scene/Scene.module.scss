@@ -140,6 +140,11 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
     opacity: calc(var(--scene-ray-opacity) * 0.7 * var(--scene-ray-visible));
   }
 
+  // The ship's cabin lights come on with the promenade lamp, so they're dark through the day.
+  :global(.ship .p-glass) {
+    opacity: var(--scene-lamp-opacity);
+  }
+
   :global(.p-halo) {
     fill: var(--scene-halo);
   }
@@ -360,6 +365,13 @@ $sunset-transitions: list.append((), (--scene-dusk $duration-sunset $ease-sun), 
     animation: spin var(--dur) linear var(--delay) infinite;
   }
 
+  // The wedges fan a full circle round the sun, so their own box centre is the sun's centre.
+  .scene :global(.p-ray) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin $duration-rays linear infinite;
+  }
+
   .scene :global(.twinkle) {
     animation: twinkle var(--dur) $ease-in-out var(--delay) infinite alternate;
   }
@@ -389,7 +401,9 @@ $sunset-transitions: list.append((), (--scene-dusk $duration-sunset $ease-sun), 
   }
 
   .scene[data-scene-visible='false'] :global(.amb),
-  :global([data-flipped='true']) .scene :global(.amb) {
+  .scene[data-scene-visible='false'] :global(.p-ray),
+  :global([data-flipped='true']) .scene :global(.amb),
+  :global([data-flipped='true']) .scene :global(.p-ray) {
     animation-play-state: paused;
   }
 }

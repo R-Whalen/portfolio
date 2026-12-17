@@ -16,10 +16,6 @@ export const site = {
 
 export const nav: readonly NavItem[] = [
   { label: 'About', href: '/#about' },
-  { label: 'Beliefs', href: '/#beliefs' },
-  { label: 'Now', href: '/#now' },
-  { label: 'Work', href: '/#work' },
   { label: 'Timeline', href: '/#timeline' },
-  { label: 'Contact', href: '/#contact' },
-  { label: site.cv.label, href: site.cv.href },
+  { label: 'Say hello', href: '/#contact' },
 ]

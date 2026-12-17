@@ -9,7 +9,7 @@ export function PrinterLine() {
 
   return (
     <p className={styles.printer}>
-      Perch Rock, New Brighton
+      Printed in Liverpool
       <br />
       <span
         className={styles.lit}

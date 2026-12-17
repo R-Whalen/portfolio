@@ -21,6 +21,7 @@
   --lantern-300: oklch(0.9 0.11 85);
   --lantern-400: oklch(0.85 0.135 79);
   --lantern-600: oklch(0.7 0.13 68);
+  --lantern-700: oklch(0.62 0.155 72);
 
   /* Ember: last light on the horizon (scene + placeholder marking only). */
   --ember-400: oklch(0.72 0.12 40);
@@ -80,6 +81,7 @@
   --color-placeholder: var(--ember-400);
   --color-lantern-off: var(--ink-600);
   --color-lantern-on: var(--lantern-400);
+  --color-route-branch: var(--scene-sky-6);
 
   --font-sans: var(--font-body), 'Jost', ui-sans-serif, sans-serif;
   --font-display: var(--font-body);
@@ -121,6 +123,7 @@
   --duration-slow: 700ms;
   --duration-breathe: 5600ms;
   --duration-beam: 8000ms;
+  --duration-rays: 120000ms;
   --duration-theme: 450ms;
   --duration-sunset: 1500ms;
 
@@ -163,7 +166,8 @@
   --color-selection: oklch(0.53 0.09 196 / 0.22);
   --color-placeholder: oklch(0.5 0.13 40);
   --color-lantern-off: oklch(0.7 0.02 200);
-  --color-lantern-on: oklch(0.42 0.075 196);
+  --color-lantern-on: var(--lantern-700);
+  --color-route-branch: var(--scene-fort);
 
   --scene-sky-1: #B4D1CE;
   --scene-sky-2: #BBD6D3;

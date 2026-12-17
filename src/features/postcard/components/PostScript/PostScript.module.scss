@@ -1,0 +1,11 @@
+@use 'index' as *;
+@use '../../styles/hand' as *;
+
+.postScript {
+  max-width: 44ch;
+  @include hand-note;
+
+  @include bp(lg) {
+    max-width: 60ch;
+  }
+}

@@ -1,6 +1,6 @@
 import { site } from '@/config/site'
 import { Postcard } from '@/features/postcard'
-import { Beliefs, Contact, Hello, Now, Timeline, Work } from '@/features/profile'
+import { Contact, Hello, Timeline } from '@/features/profile'
 
 const person = {
   '@context': 'https://schema.org',
@@ -21,9 +21,6 @@ export default function Home() {
       />
       <Postcard />
       <Hello />
-      <Beliefs />
-      <Now />
-      <Work />
       <Timeline />
       <Contact />
     </>
