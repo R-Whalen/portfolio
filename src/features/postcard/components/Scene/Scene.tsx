@@ -1,3 +1,4 @@
+import { CompactPlates } from './plates/CompactPlates'
 import { DesktopPlates } from './plates/DesktopPlates'
 import { MobilePlates } from './plates/MobilePlates'
 import styles from './Scene.module.scss'
@@ -10,6 +11,9 @@ export function Scene() {
     <div className={styles.scene} role="img" aria-label={ALT} data-scene>
       <div className={`${styles.set} ${styles.desktop}`}>
         <DesktopPlates />
+      </div>
+      <div className={`${styles.set} ${styles.compact}`}>
+        <CompactPlates />
       </div>
       <div className={`${styles.set} ${styles.mobile}`}>
         <MobilePlates />

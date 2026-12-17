@@ -2,7 +2,8 @@
 
 Run:  python -I scripts/scene/build_scene.py
 Writes the server-rendered TSX plates to src/features/postcard/components/Scene/plates/
-(DesktopPlates.tsx, MobilePlates.tsx). Never edit those by hand; change this script and regenerate.
+(DesktopPlates.tsx, CompactPlates.tsx, MobilePlates.tsx), one composition each for wide, near-square and portrait
+frames. Never edit those by hand; change this script and regenerate.
 Adapted from the handover scene.py (railway-poster style, two tones per object, light from the left).
 The dusk art is the dark theme. One sun is drawn at its morning position, with rays; --scene-dusk (see
 Scene.module.scss) carries it down to the dusk position and fades the rays, so the theme change is a sunset or sunrise.
@@ -79,10 +80,9 @@ class Ink:
         return f'<path className="{self.c}" d="{"".join(self.d)}"/>' if self.d else ""
 
 
-def plate(name, W, H, body):
+def plate(name, W, H, anchor, body):
     return (f'<svg className="plate plate--{name}" viewBox="0 0 {W} {H}" '
-            f'preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">{body}</svg>')
-
+            f'preserveAspectRatio="{anchor}YMax slice" aria-hidden="true" focusable="false">{body}</svg>')
 
 
 def cloud(cx, cy, w, anim):
@@ -199,7 +199,7 @@ def lighthouse(cx, base, s):
     ink.rect(cx - 2 * s, ly - 50 * s, 4 * s, 24 * s)
     ink.disc(cx, ly - 52 * s, 5 * s)
     g.append(ink.out())
-    return "".join(g)
+    return f'<g className="lighthouse">{"".join(g)}</g>'
 
 
 def fort(x0, x1, base, s):
@@ -233,8 +233,7 @@ def fort(x0, x1, base, s):
     ink.raw(f"M{n(gx + gw * 0.3)} {n(base)}V{n(base - 62 * s)}A{n(r)} {n(r)} 0 0 1 {n(gx + gw * 0.7)} {n(base - 62 * s)}V{n(base)}z")
     # paint order: lit first then the shade overrides, then ink; right tower/gate shade must be on top of lit wall
     g += [lit.out(), sh.out(), rect(x0, base, x1 - x0, 10 * s, "p-sand-wet"), ink.out()]
-    return "".join(g)
-
+    return f'<g className="fort">{"".join(g)}</g>'
 
 
 def lcg(seed):
@@ -244,9 +243,11 @@ def lcg(seed):
         yield v / 0x7FFFFFFF
 
 
-def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_turb, ship_x, cranes, lamp_x, mobile):
+def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, star_top, n_turb, turb_x, turb_step,
+          hills_w, bumps, ship_x, ship_reach, cranes, quay_blocks, lamp_x, rail_up, rail_h, post_step, rays, beam_w,
+          bleed, anchor, seeds):
     sea_h = (H - horizon) * 0.5
-    X0, XW = -400, W + 800
+    X0, XW = -bleed, W + 2 * bleed
 
     sky = []
     fr = [-600 / horizon * 0 , 400 / 1050, 590 / 1050, 740 / 1050, 860 / 1050, 965 / 1050, 1.0]
@@ -256,20 +257,20 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
         sky.append(rect(X0, ys[i] - (1 if i else 0), XW, ys[i + 1] - ys[i] + (1 if i else 0) + 1 + extra, f"p-sky-{i + 1}"))
     bh2 = ys[2]
     sx, sy, sr = sun
-    rg = lcg(7 if not mobile else 3)
+    rg = lcg(seeds[0])
     rnd = lambda: next(rg)
-    pg = lcg(41 if not mobile else 59)
+    pg = lcg(seeds[1])
     phase = lambda: next(pg)
     u = W / 2400
     for _ in range(n_stars):
         for _try in range(30):
-            ylo = 320 if mobile else 30
-            x, y, r = rnd() * W, ylo + rnd() * (bh2 - 30 - ylo), (1.6 + rnd() * 1.0) if mobile else (2.0 + rnd() * 1.2)
+            r_min, r_span = (1.6, 1.0) if W < 1000 else (2.0, 1.2)
+            x, y, r = rnd() * W, star_top + rnd() * (bh2 - 30 - star_top), r_min + rnd() * r_span
             if math.hypot(x - sx, y - sy) > sr * 3.2:
                 break
         dur = 3 + phase() * 4
         sky.append(circ(x, y, r, "p-star amb twinkle", motion(dur, -phase() * dur * 2)))
-    sky.append(sun_body(msun, sun, 2800 if not mobile else 1700))
+    sky.append(sun_body(msun, sun, rays))
     for c in clouds:
         dur = 48 + phase() * 24
         sway = (0.03 * W) * (1 if phase() > 0.5 else -1)
@@ -278,22 +279,16 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
         sky.append(gull(gx, gy, gs))
 
     d = []
-    hw = W * (0.7 if mobile else 0.55)
+    hw = W * hills_w
     hills = [(X0, horizon + 2)]
     for i in range(13):
         x = X0 + i * (hw - X0) / 12
-        bump = 14 if i in (4, 5) else 0
-        if not mobile and i in (6, 7, 8):
-            bump = 16
-        if mobile and i in (2, 3, 4):
-            bump = 14
+        bump = bumps.get(i, 0)
         hills.append((x, horizon - (18 + 26 * math.sin(i * 0.9) ** 2 + bump) * (s / 0.9) * (1 - (i / 12) ** 4)))
     hills.append((hw, horizon + 2))
     d.append(poly(hills, "p-hills"))
-    tx0 = W * 0.34 if not mobile else W * 0.06
-    tstep = W * 0.02 if not mobile else W * 0.09
     for i in range(n_turb):
-        d.append(turbine(tx0 + i * tstep, horizon - 1, (30 + (i % 3) * 3) * s / 0.9, -phase() * 10))
+        d.append(turbine(turb_x + i * turb_step, horizon - 1, (30 + (i % 3) * 3) * s / 0.9, -phase() * 10))
     d.append(rect(X0, horizon, XW, H + 300 - horizon, "p-sea"))
     for i in range(9):
         y = horizon + 12 + i * sea_h / 9
@@ -319,12 +314,12 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
     for k in range(5):
         gl.rect(ship_x + (11 + (k % 3) * 8) * s, horizon - (30 - (k // 3) * 9) * s, 3.4, 3.4)
     ship.append(gl.out())
-    d.append(f'<g className="amb slide ship"{motion(120, 0, 240 * u if not mobile else 70)}>' + "".join(ship) + "</g>")
+    d.append(f'<g className="amb slide ship"{motion(120, 0, ship_reach)}>' + "".join(ship) + "</g>")
     if cranes:
         cr = Ink("p-hills-dark")
         qx = cranes[0][0] - 28
-        cr.rect(qx, horizon - 4, W + 400 - qx, 4)
-        for i in range(3 if not mobile else 2):
+        cr.rect(qx, horizon - 4, W + bleed - qx, 4)
+        for i in range(quay_blocks):
             cr.rect(qx + 12 + i * 26, horizon - 8, 18, 4)
         for cx_, k in cranes:
             crane(cr, cx_, horizon - 1, k)
@@ -340,37 +335,37 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
 
     cx, cy = lantern_centre(lx, horizon, H, s)
     lw, lh = 56 * s, 52 * s
-    glow = [beam(cx, cy, (0.62 if not mobile else 0.78) * W, s), halo(cx, cy, 78 * s, 0.09, "halo-lh"), halo(cx, cy, 44 * s, 0.2, "halo-lh"),
+    glow = [beam(cx, cy, beam_w * W, s), halo(cx, cy, 78 * s, 0.09, "halo-lh"), halo(cx, cy, 44 * s, 0.2, "halo-lh"),
             rect(cx - lw / 2, cy - lh / 2, lw, lh, "p-flash amb flash")]
 
     f = []
     st = horizon + sea_h * 0.9
-    f.append(poly([(X0, st + 40), (W * 0.3, st + 18), (W * 0.62, st + 30), (W + 400, st + 4), (W + 400, 2 * H), (X0, 2 * H)], "p-sand"))
-    f.append(poly([(X0, st + 60), (W * 0.35, st + 44), (W + 400, st + 38), (W + 400, st + 120), (W * 0.5, st + 132), (X0, st + 118)], "p-sand-wet"))
-    ry = H - (120 if mobile else 95)
-    rh = 80 if mobile else 62
+    f.append(poly([(X0, st + 40), (W * 0.3, st + 18), (W * 0.62, st + 30), (W + bleed, st + 4), (W + bleed, 2 * H), (X0, 2 * H)], "p-sand"))
+    f.append(poly([(X0, st + 60), (W * 0.35, st + 44), (W + bleed, st + 38), (W + bleed, st + 120), (W * 0.5, st + 132), (X0, st + 118)], "p-sand-wet"))
+    ry = H - rail_up
+    rh = rail_h
     k = rh / 62
     lamp_h = 2.5 * rh
     lamp_top = ry + rh - lamp_h
     lcy = lamp_top - 14 * k
     f.append(halo(lamp_x, lcy, 28 * s, 0.12, "halo-lamp"))
     r = Ink()
-    r.rect(X0, ry, W + 800, 9)
-    r.rect(X0, ry + rh * 0.55, W + 800, 6)
-    step = 90 if mobile else 120
-    x = -20
-    while x < W + 20:
+    r.rect(X0, ry, XW, 9)
+    r.rect(X0, ry + rh * 0.55, XW, 6)
+    step = post_step
+    x = -20 - step * math.ceil((bleed - 400) / step)
+    while x < W + bleed - 380:
         r.rect(x, ry - 10, 9, rh + 10)
         r.disc(x + 4.5, ry - 14, 8)
         for j in range(1, 4):
             r.rect(x + j * step / 4, ry, 3.5, rh * 0.55)
         x += step
     kb = 8 * k
-    r.rect(X0, ry + rh, W + 800, kb)
-    f.append(rect(X0, ry + rh + kb, W + 800, 2 * H - ry - rh - kb, "p-stone"))
+    r.rect(X0, ry + rh, XW, kb)
+    f.append(rect(X0, ry + rh + kb, XW, 2 * H - ry - rh - kb, "p-stone"))
     fj = Ink("p-stone-shade")
     for off in (12, 44, 110):
-        fj.rect(X0, ry + rh + kb + off * k, W + 800, 2 * k)
+        fj.rect(X0, ry + rh + kb + off * k, XW, 2 * k)
     f.append(fj.out())
     bx, by = lamp_x, ry + rh
     r.rect(bx - 12 * k, by - 14 * k, 24 * k, 15 * k)
@@ -387,17 +382,34 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
     c.disc(bx, lamp_top - 18 * k, 2.4 * k)
     f.append(c.out())
 
-    plates = [plate("sky", W, H, "".join(sky)), plate("distance", W, H, "".join(d)), plate("mid", W, H, "".join(m)),
-              plate("glow", W, H, "".join(glow)), plate("fore", W, H, "".join(f))]
+    layers = (("sky", sky), ("distance", d), ("mid", m), ("glow", glow), ("fore", f))
+    plates = [plate(name, W, H, anchor, "".join(body)) for name, body in layers]
     return "".join(plates), (cx, cy)
 
 
-DESK = dict(W=2400, H=1380, horizon=1050, lx=1900, fx0=1160, fx1=1700, s=0.9, sun=(700, 1025, 95), msun=(640, 470, 100),
-            clouds=[(1250, 640, 320), (2050, 520, 260)], gulls=[(1640, 860, 1.1), (1700, 885, 0.85)],
-            n_stars=14, n_turb=7, ship_x=380, cranes=[(2070, 1.0), (2170, 0.92), (2270, 1.0)], lamp_x=520, mobile=False)
-MOB = dict(W=800, H=1300, horizon=870, lx=560, fx0=50, fx1=440, s=0.86, sun=(170, 850, 62), msun=(210, 430, 66),
-           clouds=[(270, 640, 210)], gulls=[(330, 700, 1.0)],
-           n_stars=8, n_turb=4, ship_x=290, cranes=[(668, 0.8), (735, 0.7)], lamp_x=730, mobile=True)
+# Scene.module.scss picks a set by the frame's aspect, and `slice` crops the rest. So the sun (both positions),
+# lighthouse, fort and lamp must stay inside the smallest window each set is shown through:
+# wide from 1.4 and, capped by the CSS, up to 2.7 (y >= 491); compact from 0.9 to 1.6 (x 145 to 955, y >= 213);
+# portrait below 0.9 (y >= 411).
+# `bleed` is how far the flat bands run past the viewBox: the wide set needs it either side of the capped frame.
+DESK = dict(W=2400, H=1380, horizon=1050, lx=1900, fx0=1160, fx1=1700, s=0.9, sun=(700, 1025, 95), msun=(640, 610, 100),
+            clouds=[(1250, 650, 320), (2100, 600, 260)], gulls=[(1640, 860, 1.1), (1700, 885, 0.85)],
+            n_stars=14, star_top=30, n_turb=7, turb_x=816, turb_step=48, hills_w=0.55,
+            bumps={4: 14, 5: 14, 6: 16, 7: 16, 8: 16}, ship_x=380, ship_reach=240,
+            cranes=[(2070, 1.0), (2170, 0.92), (2270, 1.0)], quay_blocks=3, lamp_x=520, rail_up=95, rail_h=62,
+            post_step=120, rays=2800, beam_w=0.62, bleed=1200, anchor="xMax", seeds=(7, 41))
+COMPACT = dict(W=1100, H=900, horizon=560, lx=790, fx0=300, fx1=650, s=0.75, sun=(250, 540, 70), msun=(315, 325, 82),
+               clouds=[(560, 355, 240), (900, 270, 160)], gulls=[(590, 450, 1.0), (636, 472, 0.8)],
+               n_stars=11, star_top=200, n_turb=4, turb_x=440, turb_step=34, hills_w=0.62,
+               bumps={2: 14, 3: 16, 4: 16, 5: 14}, ship_x=160, ship_reach=90, cranes=[(905, 0.68), (975, 0.62)],
+               quay_blocks=2, lamp_x=205, rail_up=95, rail_h=62, post_step=100, rays=1800, beam_w=0.7,
+               bleed=400, anchor="xMid", seeds=(11, 23))
+MOB = dict(W=800, H=1300, horizon=870, lx=560, fx0=50, fx1=440, s=0.86, sun=(170, 850, 62), msun=(210, 500, 66),
+           clouds=[(270, 670, 210)], gulls=[(330, 730, 1.0)],
+           n_stars=8, star_top=320, n_turb=4, turb_x=48, turb_step=72, hills_w=0.7,
+           bumps={2: 14, 3: 14, 4: 14, 5: 14}, ship_x=290, ship_reach=70, cranes=[(668, 0.8), (735, 0.7)],
+           quay_blocks=2, lamp_x=730, rail_up=120, rail_h=80, post_step=90, rays=1700, beam_w=0.78,
+           bleed=400, anchor="xMax", seeds=(3, 59))
 
 HEADER = """// Generated, regenerate with: python -I scripts/scene/build_scene.py
 import type { CSSProperties } from 'react'
@@ -420,7 +432,7 @@ export function %s() {
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for fn, cfg in (("DesktopPlates", DESK), ("MobilePlates", MOB)):
+    for fn, cfg in (("DesktopPlates", DESK), ("CompactPlates", COMPACT), ("MobilePlates", MOB)):
         html, lc = build(**cfg)
         plates = html.replace("</svg><svg", "</svg>\n<svg")
         body = "\n".join("      " + line for line in plates.split("\n"))
