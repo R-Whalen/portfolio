@@ -4,8 +4,8 @@ Run:  python -I scripts/scene/build_scene.py
 Writes the server-rendered TSX plates to src/features/postcard/components/Scene/plates/
 (DesktopPlates.tsx, MobilePlates.tsx). Never edit those by hand; change this script and regenerate.
 Adapted from the handover scene.py (railway-poster style, two tones per object, light from the left).
-The dusk art is the dark theme; the morning sun and rays are always drawn and shown only in light,
-through the --scene-dusk-opacity / --scene-morning-opacity tokens.
+The dusk art is the dark theme. One sun is drawn at its morning position, with rays; --scene-dusk (see
+Scene.module.scss) carries it down to the dusk position and fades the rays, so the theme change is a sunset or sunrise.
 Ambient motion: elements that move carry the `amb` class (paused as a set by Scene.module.scss) plus a behaviour
 class; per-element duration, delay and reach travel as --dur / --delay / --reach, drawn from a dedicated LCG so the
 layout LCG (stars) is untouched.
@@ -93,8 +93,12 @@ def cloud(cx, cy, w, anim):
     return f'<g className="amb slide"{anim}>' + "".join(out) + "</g>"
 
 
-def morning(x, y, r, reach):
-    """Morning sun (shown in light only): a flat disc, a flat ring and fanned wedge rays. No gradients."""
+def sun_body(morning, dusk, reach):
+    """One sun at its morning spot: a flat disc, a flat ring and fanned wedge rays. No gradients.
+    The group's --sun-dx / --sun-dy / --sun-scale carry the disc to the dusk spot (CSS moves it as --scene-dusk
+    changes); the rays fade out on the way, so only the disc and its glints are left at dusk."""
+    x, y, r = morning
+    dx, dy, dr = dusk[0] - x, dusk[1] - y, dusk[2] / r
     wedges = []
     count = 24
     for i in range(count):
@@ -104,9 +108,11 @@ def morning(x, y, r, reach):
         p1 = (x + length * math.cos(a - half), y + length * math.sin(a - half))
         p2 = (x + length * math.cos(a + half), y + length * math.sin(a + half))
         wedges.append(f"M{n(x)} {n(y)}L{n(p1[0])} {n(p1[1])}L{n(p2[0])} {n(p2[1])}z")
-    return (f'<path className="p-ray" d="{"".join(wedges)}"/>'
+    return (f'<g className="sun-body" style={{sun({n(dx)},{n(dy)},{dr:.3f})}}>'
+            f'<path className="p-ray" d="{"".join(wedges)}"/>'
             + circ(x, y, r * 1.75, "p-ray-ring")
-            + circ(x, y, r, "p-morning-sun"))
+            + circ(x, y, r, "p-sun")
+            + "</g>")
 
 
 def gull(x, y, s):
@@ -263,8 +269,7 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, n_t
                 break
         dur = 3 + phase() * 4
         sky.append(circ(x, y, r, "p-star amb twinkle", motion(dur, -phase() * dur * 2)))
-    sky.append(morning(msun[0], msun[1], msun[2], 2800 if not mobile else 1700))
-    sky.append(circ(sx, sy, sr, "p-sun"))
+    sky.append(sun_body(msun, sun, 2800 if not mobile else 1700))
     for c in clouds:
         dur = 48 + phase() * 24
         sway = (0.03 * W) * (1 if phase() > 0.5 else -1)
@@ -398,6 +403,8 @@ HEADER = """// Generated, regenerate with: python -I scripts/scene/build_scene.p
 import type { CSSProperties } from 'react'
 
 const o = (value: number) => ({ '--o': value }) as CSSProperties
+const sun = (dx: number, dy: number, scale: number) =>
+  ({ '--sun-dx': dx, '--sun-dy': dy, '--sun-scale': scale }) as CSSProperties
 const t = (dur: number, delay: number, reach = 0) =>
   ({ '--dur': `${dur}s`, '--delay': `${delay}s`, '--reach': `${reach}px` }) as CSSProperties
 
