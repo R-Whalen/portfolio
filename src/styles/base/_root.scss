@@ -54,14 +54,16 @@
   --scene-fort-shade: #5E2E2E;
   --scene-sand: #93634B;
   --scene-sand-wet: #66454A;
-  --scene-halo-opacity: 1;
-  --scene-star-opacity: 0.75;
-  /* Dusk art (setting sun, its glints) shows in dark; morning art (higher sun, fanned rays) shows in light. */
-  --scene-dusk-opacity: 1;
-  --scene-morning-opacity: 0;
-  --scene-morning-sun: #FFF1C2;
+  --scene-star-peak: 0.75;
   --scene-ray: #FFF8E4;
   --scene-ray-opacity: 0.42;
+  /* Sunset glow: the sky bands blend toward these mid-change, so the sky warms before it deepens. Not shown at rest. */
+  --scene-glow-1: #3B3A6B;
+  --scene-glow-2: #55467A;
+  --scene-glow-3: #7A5388;
+  --scene-glow-4: #A95F82;
+  --scene-glow-5: #D67A72;
+  --scene-glow-6: #F29A5C;
 
   --color-bg: var(--ink-950);
   --color-surface: var(--ink-900);
@@ -113,11 +115,14 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sun: cubic-bezier(0.4, 0, 0.3, 1);
   --duration-fast: 160ms;
   --duration-base: 320ms;
   --duration-slow: 700ms;
   --duration-breathe: 5600ms;
+  --duration-beam: 8000ms;
   --duration-theme: 450ms;
+  --duration-sunset: 1500ms;
 
   --z-version: 5;
   --z-nav: 10;
@@ -131,12 +136,14 @@
   --nav-keyline-lit: var(--color-border);
   --poster-max: 1640px;
   --poster-pad: clamp(0.625rem, 0.3rem + 1.1vw, 1.25rem);
-  /* Parallax depth per plate (handover §7): fraction of the plate's height it rises over one screen of scroll. */
-  --depth-sky: 0.05;
+  /* Parallax depth per plate: share of --parallax-travel it rises over --parallax-range of scroll. The sky is nearly
+     still so the foreground carries the motion. The same depths scale the pointer shift (--hover-travel). */
+  --depth-sky: 0.03;
   --depth-distance: 0.15;
-  --depth-mid: 0.35;
-  --depth-fore: 0.6;
-  --parallax-travel: -30%;
+  --depth-mid: 0.45;
+  --depth-fore: 1;
+  --parallax-travel: -32%;
+  --hover-travel: 2%;
 }
 
 :root[data-theme="light"] {
@@ -164,7 +171,7 @@
   --scene-sky-4: #D3E6DF;
   --scene-sky-5: #DDEBE4;
   --scene-sky-6: #E6F0E7;
-  --scene-sun: #FFF5D8;
+  --scene-sun: #FFF1C2;
   --scene-cloud: #F8FBF7;
   --scene-cloud-lit: #E1EBE5;
   --scene-hills: #A9C4C0;
@@ -184,8 +191,4 @@
   --scene-fort-shade: #93432C;
   --scene-sand: #E9CF9C;
   --scene-sand-wet: #CDAE7B;
-  --scene-halo-opacity: 0;
-  --scene-star-opacity: 0;
-  --scene-dusk-opacity: 0;
-  --scene-morning-opacity: 1;
 }

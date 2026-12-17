@@ -2,6 +2,7 @@ import { site } from '@/config/site'
 import { Postmark } from '../Postmark/Postmark'
 import { SendPostcard } from '../SendPostcard/SendPostcard'
 import { Stamp } from '../Stamp/Stamp'
+import { Telemetry } from '../Telemetry/Telemetry'
 import { TurnBackButton } from '../FlipControls/FlipControls'
 import styles from './PostcardBack.module.scss'
 
@@ -15,14 +16,12 @@ export function PostcardBack() {
           <h2 className={styles.heading} tabIndex={-1} data-flip-focus>
             Greetings from New Brighton
           </h2>
+          <TurnBackButton />
           <p className={styles.note}>
             This is Perch Rock at the mouth of the Mersey, a few miles across the water from home. I’m Rob, a software
             engineer in Liverpool. Have a look around, and if you know someone who’d like it, send them this postcard.
           </p>
           <p className={styles.sign}>Rob</p>
-          <div className={styles.turnBack}>
-            <TurnBackButton />
-          </div>
         </div>
         <div className={styles.address}>
           <div className={styles.marks}>
@@ -38,6 +37,7 @@ export function PostcardBack() {
           </address>
           <SendPostcard url={site.url} addressId={ADDRESS_ID} />
         </div>
+        <Telemetry />
       </div>
     </div>
   )

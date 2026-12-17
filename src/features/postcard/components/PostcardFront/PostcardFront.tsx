@@ -16,11 +16,9 @@ export function PostcardFront() {
         </div>
         <div className={styles.aside}>
           <PrinterLine />
-          <div className={styles.flip}>
-            <TurnOverButton />
-          </div>
         </div>
       </div>
+      <TurnOverButton />
     </div>
   )
 }

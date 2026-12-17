@@ -1,0 +1,18 @@
+@use '../abstracts' as *;
+
+// --scene-dusk is 1 at dusk (dark theme) and 0 in the morning (light theme). The scene transitions it, and every
+// dusk-only opacity, the sun's position and the sky glow derive from it, so a reversal mid-way stays continuous.
+// Without @property support the values below are ignored and each theme simply shows its static state.
+@property --scene-dusk {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@each $name in $scene-colours {
+  @property --scene-#{$name} {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+}

@@ -1,0 +1,4 @@
+// Scene colours that differ between the themes. Registered as <color> (base/_properties.scss) so the scene can
+// transition them on its own subtree; keep in step with the light block in base/_root.scss.
+$scene-colours: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, sun, sun-glint, cloud, cloud-lit, hills, hills-dark, sea,
+  sea-glint, ink, lh, lh-shade, stone, stone-shade, glass, rock, rock-shade, fort, fort-shade, sand, sand-wet;

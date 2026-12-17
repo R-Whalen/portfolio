@@ -1,21 +1,45 @@
 @use 'index' as *;
 
-.control {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 $space-1;
+// Covers the whole front face so a click anywhere turns the card over. The name text under it can't be selected.
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
   border: 0;
-  background: none;
-  color: $color-text-muted;
-  font-size: $text-sm;
-  letter-spacing: $tracking-label;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-  text-decoration-thickness: 1px;
+  border-radius: $radius-print;
+  background: transparent;
   cursor: pointer;
 
-  &:hover {
-    color: $color-accent-text;
+  &:focus-visible {
+    outline: 2px solid $color-focus;
+    outline-offset: 4px;
+  }
+}
+
+// Only for keyboard and screen-reader users: invisible until it takes focus.
+.turnBack {
+  @include visually-hidden;
+
+  &:focus-visible {
+    inset-block-start: $space-2;
+    inset-inline-end: $space-2;
+    z-index: 1;
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 $space-3;
+    overflow: visible;
+    clip-path: none;
+    border: 1px solid $color-keyline;
+    border-radius: $radius-focus;
+    background: $color-surface;
+    color: $color-text;
+    font-size: $text-sm;
+    letter-spacing: $tracking-label;
+    cursor: pointer;
+    outline: 2px solid $color-focus;
+    outline-offset: 2px;
   }
 }
