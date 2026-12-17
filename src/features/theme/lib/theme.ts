@@ -6,7 +6,7 @@ export const STORAGE_KEY = 'theme'
 const THEME_COLORS: Record<Theme, string> = { dark: '#090b19', light: '#e6eeea' }
 
 // While this class is on <html> (fallback path only), colour, fill, stroke and opacity glide.
-// Scene art can rely on it, or on the View Transition crossfade, to animate a theme change.
+// The postcard scene is excluded and animates itself (--scene-dusk in Scene.module.scss).
 const FADE_CLASS = 'theme-fade'
 const FADE_MS = 600
 

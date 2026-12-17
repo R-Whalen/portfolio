@@ -19,9 +19,10 @@
   }
 }
 
-// Theme change. Preferred path: View Transitions crossfade the whole page (including scene SVG fills
-// and opacities). Fallback path (no View Transitions): theme.ts puts `.theme-fade` on <html> for ~600ms,
-// so colour, fill, stroke and opacity glide. New scene art needs no extra work for either path.
+// Theme change. Preferred path: View Transitions crossfade the whole page over $duration-theme. The postcard scene is
+// live inside the new snapshot, so its own 1.5s sunset or sunrise (Scene.module.scss) plays through the crossfade.
+// Fallback path (no View Transitions): theme.ts puts `.theme-fade` on <html> for ~600ms, so colour, fill, stroke and
+// opacity glide; the rule below skips [data-scene] because its forced 450ms transitions would cut the sunset short.
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
@@ -30,9 +31,9 @@
   }
 
   .theme-fade,
-  .theme-fade *,
-  .theme-fade *::before,
-  .theme-fade *::after {
+  .theme-fade :not([data-scene], [data-scene] *),
+  .theme-fade :not([data-scene], [data-scene] *)::before,
+  .theme-fade :not([data-scene], [data-scene] *)::after {
     transition-property: color, background-color, border-color, fill, stroke, opacity, box-shadow !important;
     transition-duration: $duration-theme !important;
     transition-timing-function: $ease-out !important;

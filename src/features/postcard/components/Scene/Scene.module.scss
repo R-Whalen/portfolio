@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'index' as *;
 @use '../../styles/paper' as *;
 
@@ -17,6 +18,27 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
     @include grain(0.16);
     z-index: 1;
   }
+}
+
+// 1 at dusk (dark theme), 0 in the morning (light theme). Everything that changes with the time of day derives from
+// this one number, so base/_properties.scss only has to register it and the scene transitions it. Each phase is a
+// slice of it; sunset runs 0 to 1 and sunrise is the same timeline backwards: rays fade out by 0.4, the sun falls over
+// 0 to 0.7, the promenade lamp lights at 0.5 to 0.7, the lighthouse at 0.6 to 0.8 and the stars at 0.7 to 1.
+.scene {
+  --scene-dusk: 1;
+  --scene-sun-fall: clamp(0, var(--scene-dusk) / 0.7, 1);
+  --scene-sun-x: calc(var(--scene-sun-fall) * (2 - var(--scene-sun-fall)));
+  --scene-sun-y: calc(var(--scene-sun-fall) * var(--scene-sun-fall));
+  --scene-ray-visible: clamp(0, 1 - var(--scene-dusk) / 0.4, 1);
+  --scene-lamp-opacity: clamp(0, (var(--scene-dusk) - 0.5) / 0.2, 1);
+  --scene-halo-opacity: clamp(0, (var(--scene-dusk) - 0.6) / 0.2, 1);
+  --scene-glint-opacity: clamp(0, (var(--scene-dusk) - 0.55) / 0.45, 1);
+  --scene-star-opacity: calc(var(--scene-star-peak) * clamp(0, (var(--scene-dusk) - 0.7) / 0.3, 1));
+  --scene-warm: calc(0.7 * 4 * var(--scene-dusk) * (1 - var(--scene-dusk)));
+}
+
+:global(:root[data-theme='light']) .scene {
+  --scene-dusk: 0;
 }
 
 .set {
@@ -78,29 +100,42 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
     opacity: var(--scene-star-opacity);
   }
 
+  // The sky bands blend toward their glow colour mid-change; at rest --scene-warm is 0 and the plain fill shows.
+  @for $i from 1 through 6 {
+    :global(.p-sky-#{$i}) {
+      fill: color-mix(in oklab, var(--scene-sky-#{$i}), var(--scene-glow-#{$i}) calc(var(--scene-warm) * 100%));
+    }
+  }
+
+  :global(.sun-body) {
+    transform: translate(
+      calc(var(--sun-dx) * var(--scene-sun-x) * 1px),
+      calc(var(--sun-dy) * var(--scene-sun-y) * 1px)
+    );
+  }
+
   :global(.p-sun) {
     fill: var(--scene-sun);
-    opacity: var(--scene-dusk-opacity);
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: calc(1 + (var(--sun-scale) - 1) * var(--scene-sun-fall));
   }
 
+  // --glint-peak lets the glint loop fade between its own levels without overriding the time-of-day opacity.
   :global(.p-sun-glint) {
+    --glint-peak: var(--scene-glint-opacity);
     fill: var(--scene-sun-glint);
-    opacity: var(--scene-dusk-opacity);
-  }
-
-  :global(.p-morning-sun) {
-    fill: var(--scene-morning-sun);
-    opacity: var(--scene-morning-opacity);
+    opacity: var(--glint-peak);
   }
 
   :global(.p-ray) {
     fill: var(--scene-ray);
-    opacity: calc(var(--scene-ray-opacity) * var(--scene-morning-opacity));
+    opacity: calc(var(--scene-ray-opacity) * var(--scene-ray-visible));
   }
 
   :global(.p-ray-ring) {
     fill: var(--scene-ray);
-    opacity: calc(var(--scene-ray-opacity) * 0.7 * var(--scene-morning-opacity));
+    opacity: calc(var(--scene-ray-opacity) * 0.7 * var(--scene-ray-visible));
   }
 
   :global(.p-halo) {
@@ -142,12 +177,12 @@ $parallax-range: 70vh;
 
 @keyframes glint {
   from {
-    opacity: 1;
+    opacity: var(--glint-peak, 1);
     transform: translateX(0);
   }
 
   to {
-    opacity: 0.4;
+    opacity: calc(var(--glint-peak, 1) * 0.4);
     transform: translateX(var(--reach));
   }
 }
@@ -201,7 +236,7 @@ $parallax-range: 70vh;
   }
 
   25% {
-    opacity: calc(var(--scene-dusk-opacity) * 0.45);
+    opacity: calc(var(--scene-halo-opacity) * 0.45);
   }
 }
 
@@ -270,7 +305,18 @@ $parallax-range: 70vh;
   opacity: 0;
 }
 
+// The transition lives on the scene element, not :root, so only the scene subtree restyles while it runs.
+$sunset-transitions: list.append((), (--scene-dusk $duration-sunset $ease-sun), comma);
+
+@each $name in $scene-colours {
+  $sunset-transitions: list.append($sunset-transitions, (--scene-#{$name} $duration-sunset $ease-sun), comma);
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .scene {
+    transition: $sunset-transitions;
+  }
+
   // The individual `translate` composes with the scroll animation's `transform`, so layers separate as the card tilts.
   .scene :global(.plate) {
     will-change: transform;
