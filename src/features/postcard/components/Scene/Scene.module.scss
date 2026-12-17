@@ -10,6 +10,8 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  // The 3D-transformed plates win hit-testing over the front's turn-over button while the card is tilted.
+  pointer-events: none;
   container-type: size;
   border: $keyline-width solid $color-keyline;
   border-radius: $radius-art;
