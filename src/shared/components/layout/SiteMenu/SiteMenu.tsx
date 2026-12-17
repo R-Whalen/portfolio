@@ -8,6 +8,7 @@ const WIDE_QUERY = '(min-width: 768px)'
 
 export function SiteMenu({ children }: { children: React.ReactNode }) {
   const panel = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -32,6 +33,7 @@ export function SiteMenu({ children }: { children: React.ReactNode }) {
   return (
     <>
       <button
+        ref={button}
         type="button"
         className={styles.button}
         popoverTarget={PANEL_ID}
@@ -48,6 +50,11 @@ export function SiteMenu({ children }: { children: React.ReactNode }) {
         id={PANEL_ID}
         popover="auto"
         className={styles.panel}
+        // An open panel would cover whatever is tabbed to next.
+        onBlur={(event) => {
+          const next = event.relatedTarget
+          if (next && next !== button.current && !event.currentTarget.contains(next)) panel.current?.hidePopover()
+        }}
         onClick={(event) => {
           if ((event.target as Element).closest('a')) panel.current?.hidePopover()
         }}

@@ -21,8 +21,10 @@
   font-size: $text-md;
   overflow-wrap: anywhere;
 
+  // Padding on an inline link grows the tap area to 44px without moving anything around it.
   a {
     @include s.link;
+    padding-block: $space-2;
     color: $color-accent-text;
   }
 }

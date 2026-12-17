@@ -33,6 +33,8 @@
   a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 44px;
     min-height: 44px;
     padding-inline: $space-2;
     color: $color-text;
@@ -52,7 +54,9 @@
   font-size: $text-xs;
 }
 
+// Inline padding: a 44px tap area with no change to the line it sits in.
 .top {
+  padding-block: $space-3 $space-4;
   color: $color-text-muted;
   text-decoration: underline;
   text-underline-offset: 0.2em;
