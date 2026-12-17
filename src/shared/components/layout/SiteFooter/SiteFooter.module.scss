@@ -54,8 +54,9 @@
   font-size: $text-xs;
 }
 
-// Inline padding: a 44px tap area with no change to the line it sits in.
+// Inline padding: a 44px tap area with no change to the line it sits in. Positioned so the text below can't take it.
 .top {
+  position: relative;
   padding-block: $space-3 $space-4;
   color: $color-text-muted;
   text-decoration: underline;
