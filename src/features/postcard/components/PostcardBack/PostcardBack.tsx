@@ -2,6 +2,7 @@ import { site } from '@/config/site'
 import { Postmark } from '../Postmark/Postmark'
 import { SendPostcard } from '../SendPostcard/SendPostcard'
 import { Stamp } from '../Stamp/Stamp'
+import { Telemetry } from '../Telemetry/Telemetry'
 import { TurnBackButton } from '../FlipControls/FlipControls'
 import styles from './PostcardBack.module.scss'
 
@@ -36,6 +37,7 @@ export function PostcardBack() {
           </address>
           <SendPostcard url={site.url} addressId={ADDRESS_ID} />
         </div>
+        <Telemetry />
       </div>
     </div>
   )
