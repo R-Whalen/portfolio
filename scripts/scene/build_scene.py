@@ -8,8 +8,8 @@ Adapted from the handover scene.py (railway-poster style, two tones per object, 
 The dusk art is the dark theme. One sun is drawn at its morning position, with rays; --scene-dusk (see
 Scene.module.scss) carries it down to the dusk position and fades the rays, so the theme change is a sunset or sunrise.
 Ambient motion: elements that move carry the `amb` class (paused as a set by Scene.module.scss) plus a behaviour
-class; per-element duration, delay and reach travel as --dur / --delay / --reach, drawn from a dedicated LCG so the
-star positions are untouched.
+class; per-element duration, delay and reach travel as --dur / --delay / --reach, drawn from dedicated LCGs so adding
+one moving thing leaves the others' timings and the star positions untouched.
 """
 import math
 import os
@@ -115,9 +115,17 @@ def sun_body(morning, dusk, reach):
             + "</g>")
 
 
-def gull(x, y, s):
-    return (f'<path className="s-ink" fill="none" d="M{n(x - 14 * s)} {n(y)}q{n(7 * s)} {n(-9 * s)} {n(14 * s)} 0'
-            f'q{n(7 * s)} {n(-9 * s)} {n(14 * s)} 0" strokeWidth="{n(2.6 * s)}" strokeLinecap="round"/>')
+def gull(x, y, s, rg):
+    """Two wing strokes hinged at the body, which sits at the origin of its group so CSS can rotate each wing about it.
+    The right wing is the left one mirrored, so one keyframe beats both. The pose at rest is the glide."""
+    soar = 11 + next(rg) * 5
+    soar_delay = -next(rg) * soar
+    beat = 7 + next(rg) * 3
+    beat_delay = -next(rg) * beat
+    wing = (f'<path className="s-ink wing amb" fill="none" d="M0 0q{n(-7 * s)} {n(-9 * s)} {n(-14 * s)} 0" '
+            f'strokeWidth="{n(2.6 * s)}" strokeLinecap="round"/>')
+    return (f'<g transform="translate({n(x)} {n(y)})"><g className="soar amb"{motion(soar, soar_delay, 18 * s)}>'
+            f'<g{motion(beat, beat_delay)}>{wing}<g transform="scale(-1 1)">{wing}</g></g></g></g>')
 
 
 def turbine(x, base, h, delay):
@@ -265,8 +273,9 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_turb, turb
         dur = 48 + phase() * 24
         sway = (0.03 * W) * (1 if phase() > 0.5 else -1)
         heavens.append(cloud(*c, motion(dur, -phase() * dur * 2, sway)))
+    gg = lcg(seed + 100)
     for gx, gy, gs in gulls:
-        heavens.append(gull(gx, gy, gs))
+        heavens.append(gull(gx, gy, gs, gg))
 
     d = []
     hw = W * hills_w
@@ -383,19 +392,19 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_turb, turb
 # portrait below 0.9 (y >= 411).
 # `bleed` is how far the flat bands run past the viewBox: the wide set needs it either side of the capped frame.
 DESK = dict(W=2400, H=1380, horizon=1050, lx=1900, fx0=1160, fx1=1700, s=0.9, sun=(700, 1025, 95), msun=(640, 610, 100),
-            clouds=[(1250, 650, 320), (2100, 600, 260)], gulls=[(1640, 860, 1.1), (1700, 885, 0.85)],
+            clouds=[(1250, 650, 320), (2100, 600, 260)], gulls=[(1630, 860, 1.4), (1715, 895, 1.1)],
             n_turb=7, turb_x=816, turb_step=48, hills_w=0.55,
             bumps={4: 14, 5: 14, 6: 16, 7: 16, 8: 16}, ship_x=380, ship_reach=240,
             cranes=[(2070, 1.0), (2170, 0.92), (2270, 1.0)], quay_blocks=3, lamp_x=520, rail_up=95, rail_h=62,
             post_step=120, rays=2800, beam_w=0.62, bleed=1200, anchor="xMax", seed=41)
 COMPACT = dict(W=1100, H=900, horizon=560, lx=790, fx0=300, fx1=650, s=0.75, sun=(250, 540, 70), msun=(315, 325, 82),
-               clouds=[(560, 355, 240), (900, 270, 160)], gulls=[(590, 450, 1.0), (636, 472, 0.8)],
+               clouds=[(560, 355, 240), (900, 270, 160)], gulls=[(580, 445, 1.35), (662, 482, 1.05)],
                n_turb=4, turb_x=440, turb_step=34, hills_w=0.62,
                bumps={2: 14, 3: 16, 4: 16, 5: 14}, ship_x=160, ship_reach=90, cranes=[(905, 0.68), (975, 0.62)],
                quay_blocks=2, lamp_x=205, rail_up=95, rail_h=62, post_step=100, rays=1800, beam_w=0.7,
                bleed=400, anchor="xMid", seed=23)
 MOB = dict(W=800, H=1300, horizon=870, lx=560, fx0=50, fx1=440, s=0.86, sun=(170, 850, 62), msun=(210, 500, 66),
-           clouds=[(270, 670, 210)], gulls=[(330, 730, 1.0)],
+           clouds=[(270, 670, 210)], gulls=[(320, 732, 1.5), (410, 778, 1.2)],
            n_turb=4, turb_x=48, turb_step=72, hills_w=0.7,
            bumps={2: 14, 3: 14, 4: 14, 5: 14}, ship_x=290, ship_reach=70, cranes=[(668, 0.8), (735, 0.7)],
            quay_blocks=2, lamp_x=730, rail_up=120, rail_h=80, post_step=90, rays=1700, beam_w=0.78,

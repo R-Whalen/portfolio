@@ -260,6 +260,67 @@ $parallax-range: 70vh;
   }
 }
 
+// A gull circles a small flat loop on its own spot; --reach is half the loop's width.
+@keyframes soar {
+  0%,
+  100% {
+    transform: translate(calc(var(--reach) * -1), 0);
+  }
+
+  12.5% {
+    transform: translate(calc(var(--reach) * -0.7), calc(var(--reach) * -0.28));
+  }
+
+  25% {
+    transform: translate(0, calc(var(--reach) * -0.4));
+  }
+
+  37.5% {
+    transform: translate(calc(var(--reach) * 0.7), calc(var(--reach) * -0.28));
+  }
+
+  50% {
+    transform: translate(var(--reach), 0);
+  }
+
+  62.5% {
+    transform: translate(calc(var(--reach) * 0.7), calc(var(--reach) * 0.28));
+  }
+
+  75% {
+    transform: translate(0, calc(var(--reach) * 0.4));
+  }
+
+  87.5% {
+    transform: translate(calc(var(--reach) * -0.7), calc(var(--reach) * 0.28));
+  }
+}
+
+// Gliding for most of the cycle, then a short burst of two soft beats. Positive raises the left wing tip.
+@keyframes wingbeat {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  75% {
+    transform: rotate(26deg);
+  }
+
+  81% {
+    transform: rotate(-20deg);
+  }
+
+  87% {
+    transform: rotate(22deg);
+  }
+
+  93% {
+    transform: rotate(-14deg);
+  }
+}
+
 // Orthographic turn of a beam about the tower: its projected length follows cos(angle), so the wedge shortens to
 // nothing facing the viewer (25%), reappears mirrored, and shortens again facing away (75%).
 @keyframes beam-sweep {
@@ -419,6 +480,14 @@ $sunset-transitions: list.append((), (--scene-dusk $duration-sunset $ease-sun), 
     transform-box: fill-box;
     transform-origin: center;
     animation: spin $duration-rays linear infinite;
+  }
+
+  .scene :global(.soar) {
+    animation: soar var(--dur) linear var(--delay) infinite;
+  }
+
+  .scene :global(.wing) {
+    animation: wingbeat var(--dur) $ease-in-out var(--delay) infinite;
   }
 
   .scene :global(.twinkle) {
