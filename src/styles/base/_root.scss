@@ -133,10 +133,8 @@
 
   --nav-height: 3.5rem;
   --nav-bg: var(--color-bg);
-  --nav-bg-lit: color-mix(in srgb, var(--color-surface-raised) 70%, transparent);
   --nav-bg-lit-solid: var(--color-surface-raised);
   --nav-bg-lit-opaque: color-mix(in srgb, var(--color-surface-raised) 70%, var(--color-bg));
-  --nav-blur: 8px;
   --nav-keyline-lit: var(--color-border);
   --poster-max: 1640px;
   --poster-pad: clamp(0.625rem, 0.3rem + 1.1vw, 1.25rem);
