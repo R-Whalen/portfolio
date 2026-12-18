@@ -41,6 +41,11 @@
   background: currentcolor;
   transition: transform $duration-fast $ease-out;
 
+  // Forced colours repaint backgrounds with the page colour, which would hide bars drawn as backgrounds.
+  @media (forced-colors: active) {
+    background: ButtonText;
+  }
+
   &:first-child {
     transform: translateY(-4px);
   }

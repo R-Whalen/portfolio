@@ -108,7 +108,10 @@ export function FlipCard({ front, back }: FlipCardProps) {
   useEffect(() => {
     if (!flipped) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setFlipped(false)
+      if (event.key !== 'Escape') return
+      // Escape elsewhere (closing the menu, say) belongs to that control, and turning back would pull focus away.
+      const target = event.target as Node
+      if (target === document.body || cardRef.current?.contains(target)) setFlipped(false)
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)

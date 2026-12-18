@@ -103,6 +103,7 @@ export function Telemetry() {
           onClick={() => setOpen((value) => !value)}
         >
           {open ? 'Hide' : 'Show'}
+          <span className="visually-hidden"> page figures</span>
         </button>
       </div>
       <dl className={styles.grid} id={gridId}>

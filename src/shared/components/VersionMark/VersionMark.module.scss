@@ -1,8 +1,9 @@
 @use 'index' as *;
 
-// Owner asked for semi-translucent text. 0.72 on the subtle colour keeps about 3:1 in light (the tighter theme).
+// Owner asked for semi-translucent text. 0.9 is about as faint as the subtle colour goes while keeping 4.5:1 in light
+// (the tighter theme).
 .mark {
-  opacity: 0.72;
+  opacity: 0.9;
   position: fixed;
   right: max(#{$space-2}, env(safe-area-inset-right));
   bottom: max(#{$space-2}, env(safe-area-inset-bottom));
