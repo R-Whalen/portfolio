@@ -48,14 +48,43 @@ $fills: sky-1, sky-2, sky-3, sky-4, sky-5, sky-6, cloud, cloud-lit, hills, hills
   inset: 0;
 }
 
+// Past 2.7 the slice would crop the lighthouse and the morning sun, so the frame the wide art is fitted to stops
+// widening and its flat bands (`bleed` in build_scene.py) fill the sides.
+.desktop {
+  width: min(100%, 270cqh);
+  margin-inline: auto;
+}
+
+.compact,
 .mobile {
   display: none;
 }
 
-// The portrait set only when the plate is properly tall. Near-square plates (tablets) keep the desktop
-// composition, anchored bottom-right, and crop it from the left.
-@container (aspect-ratio < 0.8) {
+// One composition per frame shape. The shape follows viewport height as much as width (the hero is 100svh), so these
+// query the frame itself.
+@container (aspect-ratio < 1.6) {
   .desktop {
+    display: none;
+  }
+
+  .compact {
+    display: block;
+  }
+}
+
+// A large near-square frame is a desktop monitor, which has room for the wide art cropped from the left.
+@container (aspect-ratio >= 1.4) and (aspect-ratio < 1.6) and (width >= 56rem) {
+  .desktop {
+    display: block;
+  }
+
+  .compact {
+    display: none;
+  }
+}
+
+@container (aspect-ratio < 0.9) {
+  .compact {
     display: none;
   }
 
