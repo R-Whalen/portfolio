@@ -76,16 +76,28 @@
 .toggle {
   margin-inline-start: auto;
   min-height: 1.75rem;
-  padding: 0 $space-1;
-  border-bottom: 1px solid currentcolor;
+  padding: 0;
+  border: 0;
+  border-bottom: $keyline-width solid currentcolor;
+  background: none;
   font-size: $text-xs;
   font-weight: 600;
   letter-spacing: $tracking-poster;
   text-transform: uppercase;
   color: $color-text;
+  cursor: pointer;
 
-  &:hover {
-    color: $color-accent-text;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-bottom-color: $color-accent;
+      color: $color-accent-text;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      border-color $duration-fast $ease-out,
+      color $duration-fast $ease-out;
   }
 
   &:focus-visible {
