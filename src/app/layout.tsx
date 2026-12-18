@@ -26,12 +26,13 @@ const kalam = Kalam({
   variable: '--font-hand',
 })
 
+const title = 'Robert Whalen, software engineer in Liverpool'
 const description = 'Software engineer in Liverpool. Fast, well-made things for the web, from the front end down.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: 'Robert Whalen',
+    default: title,
     template: '%s | Robert Whalen',
   },
   description,
@@ -40,13 +41,13 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: site.name,
     locale: 'en_GB',
-    title: 'Robert Whalen, software engineer in Liverpool',
+    title,
     description,
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Robert Whalen, software engineer in Liverpool',
+    title,
     description,
   },
 }

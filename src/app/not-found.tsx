@@ -5,6 +5,7 @@ import styles from './not-found.module.scss'
 export const metadata: Metadata = {
   title: 'Page not found',
   robots: { index: false },
+  alternates: { canonical: null },
 }
 
 export default function NotFound() {
