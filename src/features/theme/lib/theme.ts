@@ -1,9 +1,8 @@
+import { syncThemeColor } from '@/shared/lib/theme-color'
+
 export type Theme = 'light' | 'dark'
 
 export const STORAGE_KEY = 'theme'
-
-// Mirrors the inline script in ./theme-script.ts.
-const THEME_COLORS: Record<Theme, string> = { dark: '#090b19', light: '#e6eeea' }
 
 // While this class is on <html> (fallback path only), colour, fill, stroke and opacity glide.
 // The postcard scene is excluded and animates itself (--scene-dusk in Scene.module.scss).
@@ -37,7 +36,7 @@ export function getCurrentTheme(): Theme {
 
 function paint(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme])
+  syncThemeColor()
 }
 
 let fadeTimer: number | undefined

@@ -9,6 +9,7 @@ import { SiteFooter, SiteHeader, SkipLink } from '@/shared/components/layout'
 import { VersionMark } from '@/shared/components/VersionMark/VersionMark'
 import { BuildInfo } from '@/shared/components/BuildInfo/BuildInfo'
 import { getBuildInfo } from '@/shared/lib/build-info'
+import { DEFAULT_THEME_COLOR, themeColorScript } from '@/shared/lib/theme-color'
 
 // Jost is the only face; --font-display aliases --font-body in styles/base/_root.scss.
 const jost = Jost({
@@ -59,13 +60,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // suppressHydrationWarning: the inline script sets data-theme on <html> before React hydrates.
     <html lang="en-GB" className={`${jost.variable} ${kalam.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#090b19" />
+        <meta name="theme-color" content={DEFAULT_THEME_COLOR} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
         <SkipLink />
         <SiteHeader actions={<ThemeToggle />} />
         <main id="main">{children}</main>
+        <script dangerouslySetInnerHTML={{ __html: themeColorScript }} />
         <SiteFooter />
         <SpeedInsights />
         <Analytics />
