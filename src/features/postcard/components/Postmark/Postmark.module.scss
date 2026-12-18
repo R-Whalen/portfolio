@@ -1,7 +1,7 @@
 @use 'index' as *;
 
 .postmark {
-  width: 5rem;
+  width: var(--postmark-width);
   height: auto;
   aspect-ratio: 3 / 2;
   flex: none;
@@ -10,14 +10,6 @@
   transform: rotate(-8deg);
   font-family: $font-sans;
   font-weight: 500;
-
-  @include bp(md) {
-    width: 9rem;
-  }
-
-  @include bp(lg) {
-    width: 12.5rem;
-  }
 }
 
 .ring,

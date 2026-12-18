@@ -2,8 +2,11 @@
 @use '../../styles/hand' as *;
 
 .postScript {
-  max-width: 44ch;
   @include hand-note;
+
+  @include bp(md) {
+    max-width: 44ch;
+  }
 
   @include bp(lg) {
     max-width: 60ch;

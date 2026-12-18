@@ -8,10 +8,16 @@
   color: $color-text-muted;
   text-wrap: pretty;
 
-  // A short phone (375x667) has to fit the whole back without scrolling, so the handwriting steps down a size.
-  @media (max-height: 44rem) {
-    @include bp-max(md) {
-      font-size: $text-xs;
+  // The whole back has to fit one phone screen, so under md the handwriting grows and shrinks with that screen.
+  @include bp-max(md) {
+    font-size: clamp(#{$text-xs}, min(3.6vw, 1.85svh), 1.0625rem);
+
+    @media (max-height: 36rem) {
+      font-size: 0.75rem;
+    }
+
+    @media (min-height: 50rem) {
+      line-height: 1.4;
     }
   }
 
@@ -20,8 +26,22 @@
     line-height: 1.45;
   }
 
+  // A portrait tablet has height to spare, so the message takes it up.
+  @media (min-height: 56rem) {
+    @include bp-between(md, lg) {
+      font-size: $text-base;
+    }
+  }
+
   @include bp(lg) {
     font-size: $text-base;
     line-height: 1.5;
+  }
+
+  @media (max-height: 50rem) {
+    @include bp(md) {
+      font-size: 1rem;
+      line-height: 1.35;
+    }
   }
 }
