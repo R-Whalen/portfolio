@@ -106,15 +106,17 @@ export function Telemetry() {
           <span className="visually-hidden"> page figures</span>
         </button>
       </div>
-      <dl className={styles.grid} id={gridId}>
-        {VITALS.map((spec) => (
-          <Vital key={spec.name} spec={spec} reading={vitals[spec.name]} />
-        ))}
-        <Figure label="Transferred" value={weight ? `${about}${formatBytes(weight.bytes)}` : null} />
-        <Figure label="JavaScript" value={weight ? `${about}${formatBytes(weight.scriptBytes)}` : null} />
-        <Figure label="Requests" value={weight ? weight.requests.toString() : null} />
-        {connection && <Figure label="Connection" value={connection} />}
-      </dl>
+      <div className={styles.panel}>
+        <dl className={styles.grid} id={gridId}>
+          {VITALS.map((spec) => (
+            <Vital key={spec.name} spec={spec} reading={vitals[spec.name]} />
+          ))}
+          <Figure label="Transferred" value={weight ? `${about}${formatBytes(weight.bytes)}` : null} />
+          <Figure label="JavaScript" value={weight ? `${about}${formatBytes(weight.scriptBytes)}` : null} />
+          <Figure label="Requests" value={weight ? weight.requests.toString() : null} />
+          {connection && <Figure label="Connection" value={connection} />}
+        </dl>
+      </div>
     </section>
   )
 }
