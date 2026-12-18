@@ -8,6 +8,11 @@
   padding: $space-1 $space-3 $space-2;
   border-top: 1px dashed $color-keyline;
 
+  // A gap would survive the collapsed panel, so under md the figures carry that space in their own margin.
+  @include bp-max(md) {
+    row-gap: 0;
+  }
+
   @include bp(md) {
     padding: $space-1 $space-6;
   }
@@ -71,16 +76,28 @@
 .toggle {
   margin-inline-start: auto;
   min-height: 1.75rem;
-  padding: 0 $space-1;
-  border-bottom: 1px solid currentcolor;
+  padding: 0;
+  border: 0;
+  border-bottom: $keyline-width solid currentcolor;
+  background: none;
   font-size: $text-xs;
   font-weight: 600;
   letter-spacing: $tracking-poster;
   text-transform: uppercase;
   color: $color-text;
+  cursor: pointer;
 
-  &:hover {
-    color: $color-accent-text;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-bottom-color: $color-accent;
+      color: $color-accent-text;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      border-color $duration-fast $ease-out,
+      color $duration-fast $ease-out;
   }
 
   &:focus-visible {
@@ -103,15 +120,53 @@
   }
 }
 
+// Under md the figures open like the site menu: a reveal plus a fade, $duration-base in and $duration-fast out. The
+// menu's clip-path can't move the content above, so the reveal here is a 0fr row, which iOS Safari supports.
+// visibility keeps the collapsed figures out of the accessibility tree and tab order. It is only declared, and transitioned, on the collapsed state:
+// an open panel must inherit it from the card face, or the figures would linger when the card turns.
+.panel {
+  @include bp-max(md) {
+    display: grid;
+    grid-template-rows: 1fr;
+
+    .ticket[data-open='false'] & {
+      grid-template-rows: 0fr;
+      visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: grid-template-rows $duration-base $ease-out;
+
+      .ticket[data-open='false'] & {
+        transition:
+          grid-template-rows $duration-fast $ease-out,
+          visibility $duration-fast linear;
+      }
+    }
+  }
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: $space-1 $space-3;
 
-  // Collapsed by default on a phone, driven by CSS alone so there is no flash while the page hydrates.
   @include bp-max(md) {
+    min-height: 0;
+    overflow: hidden;
+    // The browser's default <dl> margin plus the ticket's gap. It would hold a collapsed panel open, so it closes too.
+    margin-top: calc(1em + #{$space-1});
+
     .ticket[data-open='false'] & {
-      display: none;
+      margin-block: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: margin $duration-base $ease-out;
+
+      .ticket[data-open='false'] & {
+        transition-duration: $duration-fast;
+      }
     }
   }
 
@@ -136,6 +191,35 @@
   min-width: 0;
   padding-top: $space-1;
   border-top: 1px solid $color-keyline;
+
+  // The open state is the untransformed default, so nothing is left on the card once the figures have arrived.
+  @include bp-max(md) {
+    .ticket[data-open='false'] & {
+      opacity: 0;
+      translate: 0 $space-2;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        opacity $duration-base $ease-out,
+        translate $duration-base $ease-out;
+      transition-delay: calc(var(--row, 0) * #{$duration-fast} / 4);
+
+      .ticket[data-open='false'] & {
+        transition-duration: $duration-fast;
+        transition-delay: 0s;
+      }
+    }
+
+    // The figures arrive a row at a time in the three-column grid.
+    &:nth-child(n + 4) {
+      --row: 1;
+    }
+
+    &:nth-child(n + 7) {
+      --row: 2;
+    }
+  }
 }
 
 .label {

@@ -38,7 +38,7 @@ export async function PostcardBack() {
           </div>
           <address className={styles.lines}>
             <span className={`${styles.line} ${styles.name}`}>{site.name}</span>
-            <span className={styles.line}>{site.url.replace('https://', '')}</span>
+            <span className={styles.line}>{new URL(site.url).hostname.replace(/^www\./, '')}</span>
             <span className={styles.line}>Liverpool</span>
             <span className={styles.line}>United Kingdom</span>
           </address>

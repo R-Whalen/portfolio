@@ -6,7 +6,7 @@ export type NavItem = {
 export const site = {
   name: 'Robert Whalen',
   shortName: 'Rob Whalen',
-  url: 'https://robert-whalen.dev',
+  url: 'https://www.robert-whalen.dev',
   locale: 'en-GB',
   email: 'RobertWhalenBusiness@hotmail.com',
   github: 'https://github.com/R-Whalen',
