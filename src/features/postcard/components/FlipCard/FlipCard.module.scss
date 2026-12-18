@@ -55,7 +55,7 @@ $nudge-duration: 900ms;
   transform-style: preserve-3d;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: transform $duration-slow $ease-out;
+    transition: transform $duration-slow $ease-in-out;
   }
 }
 
@@ -74,21 +74,29 @@ $nudge-duration: 900ms;
   transform: rotateY(180deg);
 }
 
-// The hidden face also leaves the accessibility tree (visibility), at the half-turn so the swap isn't seen.
+// WebKit paints a face's composited descendants despite backface-visibility, so opacity gates both faces in both
+// directions. Swaps land at the half-turn, which is edge-on only while the flip's easing is symmetric.
+// The face turned away also leaves the accessibility tree (visibility); the revealed one is visible at once for focus.
 .front,
 .back {
   visibility: visible;
+  opacity: 1;
+  transition: opacity 0s linear $half-turn;
 }
 
 .back,
 .card[data-flipped='true'] .front {
   visibility: hidden;
-  transition: visibility 0s linear $half-turn;
+  opacity: 0;
+  transition:
+    visibility 0s linear $half-turn,
+    opacity 0s linear $half-turn;
 }
 
 .card[data-flipped='true'] .back {
   visibility: visible;
-  transition: none;
+  opacity: 1;
+  transition: opacity 0s linear $half-turn;
 }
 
 // The global reduced-motion rule leaves 0.01ms transitions; on descendants that would keep the revealed
