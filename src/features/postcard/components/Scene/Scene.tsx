@@ -1,6 +1,7 @@
 import { CompactPlates } from './plates/CompactPlates'
 import { DesktopPlates } from './plates/DesktopPlates'
 import { MobilePlates } from './plates/MobilePlates'
+import { StarField } from './plates/StarField'
 import styles from './Scene.module.scss'
 
 const ALT =
@@ -18,6 +19,7 @@ export function Scene() {
       <div className={`${styles.set} ${styles.mobile}`}>
         <MobilePlates />
       </div>
+      <StarField />
     </div>
   )
 }

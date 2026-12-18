@@ -1,15 +1,15 @@
-"""Perch Rock scene: five flat-colour plates, class-only (no hex), for CSS-token theming.
+"""Perch Rock scene: flat-colour plates and a star field, class-only (no hex), for CSS-token theming.
 
 Run:  python -I scripts/scene/build_scene.py
 Writes the server-rendered TSX plates to src/features/postcard/components/Scene/plates/
 (DesktopPlates.tsx, CompactPlates.tsx, MobilePlates.tsx), one composition each for wide, near-square and portrait
-frames. Never edit those by hand; change this script and regenerate.
+frames, plus StarField.tsx, shared by all three. Never edit those by hand; change this script and regenerate.
 Adapted from the handover scene.py (railway-poster style, two tones per object, light from the left).
 The dusk art is the dark theme. One sun is drawn at its morning position, with rays; --scene-dusk (see
 Scene.module.scss) carries it down to the dusk position and fades the rays, so the theme change is a sunset or sunrise.
 Ambient motion: elements that move carry the `amb` class (paused as a set by Scene.module.scss) plus a behaviour
 class; per-element duration, delay and reach travel as --dur / --delay / --reach, drawn from a dedicated LCG so the
-layout LCG (stars) is untouched.
+star positions are untouched.
 """
 import math
 import os
@@ -243,9 +243,9 @@ def lcg(seed):
         yield v / 0x7FFFFFFF
 
 
-def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, star_top, n_turb, turb_x, turb_step,
+def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_turb, turb_x, turb_step,
           hills_w, bumps, ship_x, ship_reach, cranes, quay_blocks, lamp_x, rail_up, rail_h, post_step, rays, beam_w,
-          bleed, anchor, seeds):
+          bleed, anchor, seed):
     sea_h = (H - horizon) * 0.5
     X0, XW = -bleed, W + 2 * bleed
 
@@ -255,28 +255,18 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, sta
     for i in range(6):
         extra = 160 if i == 5 else 0
         sky.append(rect(X0, ys[i] - (1 if i else 0), XW, ys[i + 1] - ys[i] + (1 if i else 0) + 1 + extra, f"p-sky-{i + 1}"))
-    bh2 = ys[2]
-    sx, sy, sr = sun
-    rg = lcg(seeds[0])
-    rnd = lambda: next(rg)
-    pg = lcg(seeds[1])
+    sx, _, sr = sun
+    pg = lcg(seed)
     phase = lambda: next(pg)
     u = W / 2400
-    for _ in range(n_stars):
-        for _try in range(30):
-            r_min, r_span = (1.6, 1.0) if W < 1000 else (2.0, 1.2)
-            x, y, r = rnd() * W, star_top + rnd() * (bh2 - 30 - star_top), r_min + rnd() * r_span
-            if math.hypot(x - sx, y - sy) > sr * 3.2:
-                break
-        dur = 3 + phase() * 4
-        sky.append(circ(x, y, r, "p-star amb twinkle", motion(dur, -phase() * dur * 2)))
-    sky.append(sun_body(msun, sun, rays))
+    heavens = []
+    heavens.append(sun_body(msun, sun, rays))
     for c in clouds:
         dur = 48 + phase() * 24
         sway = (0.03 * W) * (1 if phase() > 0.5 else -1)
-        sky.append(cloud(*c, motion(dur, -phase() * dur * 2, sway)))
+        heavens.append(cloud(*c, motion(dur, -phase() * dur * 2, sway)))
     for gx, gy, gs in gulls:
-        sky.append(gull(gx, gy, gs))
+        heavens.append(gull(gx, gy, gs))
 
     d = []
     hw = W * hills_w
@@ -382,7 +372,7 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, sta
     c.disc(bx, lamp_top - 18 * k, 2.4 * k)
     f.append(c.out())
 
-    layers = (("sky", sky), ("distance", d), ("mid", m), ("glow", glow), ("fore", f))
+    layers = (("sky", sky), ("heavens", heavens), ("distance", d), ("mid", m), ("glow", glow), ("fore", f))
     plates = [plate(name, W, H, anchor, "".join(body)) for name, body in layers]
     return "".join(plates), (cx, cy)
 
@@ -394,22 +384,54 @@ def build(W, H, horizon, lx, fx0, fx1, s, sun, msun, clouds, gulls, n_stars, sta
 # `bleed` is how far the flat bands run past the viewBox: the wide set needs it either side of the capped frame.
 DESK = dict(W=2400, H=1380, horizon=1050, lx=1900, fx0=1160, fx1=1700, s=0.9, sun=(700, 1025, 95), msun=(640, 610, 100),
             clouds=[(1250, 650, 320), (2100, 600, 260)], gulls=[(1640, 860, 1.1), (1700, 885, 0.85)],
-            n_stars=14, star_top=30, n_turb=7, turb_x=816, turb_step=48, hills_w=0.55,
+            n_turb=7, turb_x=816, turb_step=48, hills_w=0.55,
             bumps={4: 14, 5: 14, 6: 16, 7: 16, 8: 16}, ship_x=380, ship_reach=240,
             cranes=[(2070, 1.0), (2170, 0.92), (2270, 1.0)], quay_blocks=3, lamp_x=520, rail_up=95, rail_h=62,
-            post_step=120, rays=2800, beam_w=0.62, bleed=1200, anchor="xMax", seeds=(7, 41))
+            post_step=120, rays=2800, beam_w=0.62, bleed=1200, anchor="xMax", seed=41)
 COMPACT = dict(W=1100, H=900, horizon=560, lx=790, fx0=300, fx1=650, s=0.75, sun=(250, 540, 70), msun=(315, 325, 82),
                clouds=[(560, 355, 240), (900, 270, 160)], gulls=[(590, 450, 1.0), (636, 472, 0.8)],
-               n_stars=11, star_top=200, n_turb=4, turb_x=440, turb_step=34, hills_w=0.62,
+               n_turb=4, turb_x=440, turb_step=34, hills_w=0.62,
                bumps={2: 14, 3: 16, 4: 16, 5: 14}, ship_x=160, ship_reach=90, cranes=[(905, 0.68), (975, 0.62)],
                quay_blocks=2, lamp_x=205, rail_up=95, rail_h=62, post_step=100, rays=1800, beam_w=0.7,
-               bleed=400, anchor="xMid", seeds=(11, 23))
+               bleed=400, anchor="xMid", seed=23)
 MOB = dict(W=800, H=1300, horizon=870, lx=560, fx0=50, fx1=440, s=0.86, sun=(170, 850, 62), msun=(210, 500, 66),
            clouds=[(270, 670, 210)], gulls=[(330, 730, 1.0)],
-           n_stars=8, star_top=320, n_turb=4, turb_x=48, turb_step=72, hills_w=0.7,
+           n_turb=4, turb_x=48, turb_step=72, hills_w=0.7,
            bumps={2: 14, 3: 14, 4: 14, 5: 14}, ship_x=290, ship_reach=70, cranes=[(668, 0.8), (735, 0.7)],
            quay_blocks=2, lamp_x=730, rail_up=120, rail_h=80, post_step=90, rays=1700, beam_w=0.78,
-           bleed=400, anchor="xMax", seeds=(3, 59))
+           bleed=400, anchor="xMax", seed=59)
+
+def star_field():
+    """Placed as percentages of the frame, not in viewBox units, so no frame shape leaves the top of the sky bare.
+    The radii are pixels. Small frames drop the `star-extra` half; each half is spread across the width on its own."""
+    rg = lcg(7)
+    rnd = lambda: next(rg)
+    stars = []
+    for extra in (False, True):
+        count = 28
+        for i in range(count):
+            x = (i + rnd()) * 100 / count
+            y = 0.8 + 54 * rnd() ** 1.6
+            r = 0.7 + rnd() * 0.8
+            dur = 3 + rnd() * 4
+            cls = "p-star amb twinkle" + (" star-extra" if extra else "")
+            stars.append(f'<circle className="{cls}" cx="{n(x)}%" cy="{n(y)}%" r="{n(r)}"{motion(dur, -rnd() * dur * 2)}/>')
+    return ('<svg className="plate plate--stars" width="100%" height="100%" aria-hidden="true" focusable="false">'
+            + "".join(stars) + "</svg>")
+
+
+STARS_HEADER = """// Generated, regenerate with: python -I scripts/scene/build_scene.py
+import type { CSSProperties } from 'react'
+
+const t = (dur: number, delay: number) => ({ '--dur': `${dur}s`, '--delay': `${delay}s` }) as CSSProperties
+
+export function StarField() {
+  return (
+    %s
+  )
+}
+"""
+
 
 HEADER = """// Generated, regenerate with: python -I scripts/scene/build_scene.py
 import type { CSSProperties } from 'react'
@@ -440,6 +462,8 @@ def main():
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(HEADER % (fn, body))
         print(fn, len(html.encode()), "bytes; lantern centre", tuple(round(v, 1) for v in lc))
+    with open(os.path.join(OUT, "StarField.tsx"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(STARS_HEADER % star_field())
 
 
 if __name__ == "__main__":
