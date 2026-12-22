@@ -168,7 +168,7 @@ The tests do not change. If a behaviour-preserving refactor needs a test edit, f
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request into `master` or `release/**` and on push to `master`:
+`.github/workflows/ci.yml` runs on every pull request (stacked ticket PRs included) and on push to `master`:
 
 1. `npm run lint`
 2. `npm run typecheck`
