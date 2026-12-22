@@ -1,0 +1,31 @@
+name: CI
+
+# Lint, type-check, unit tests and a production build. Release metadata is checked by release-validate.yml.
+on:
+  pull_request:
+    branches: [master, 'release/**']
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
+      - name: Unit tests with coverage
+        run: npm run test:coverage
+      - name: Build
+        run: npm run build

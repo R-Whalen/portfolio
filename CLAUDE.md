@@ -8,7 +8,7 @@ Personal portfolio site for Robert Whalen. Rebuilt from scratch in v2.0.0 as a N
 - Never commit secrets. `.env` is gitignored; real values live in Vercel project env vars.
 - All copy is public text about a real person. Don't invent employers, dates, projects, stats or testimonials. Use a visible `{{OWNER: …}}` placeholder instead.
 - Don't publish personal contact details (phone number, home address) on the site unless explicitly asked.
-- Run `npm run build` before you call a change done. There is no test suite yet, so a successful production build plus `npm run lint` is the main check.
+- Before you call a change done, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. CI (`.github/workflows/ci.yml`) runs the same gate on every PR.
 
 ## Commands
 
@@ -17,6 +17,10 @@ npm run dev     # local dev server (http://localhost:3000)
 npm run build   # production build — run before finishing any change
 npm run start   # serve the production build
 npm run lint    # ESLint (flat config, eslint-config-next)
+npm run typecheck       # tsc --noEmit, test files included
+npm test                # Vitest unit tests (jsdom), co-located *.test.ts(x)
+npm run test:watch      # Vitest in watch mode
+npm run test:coverage   # unit tests with v8 coverage (text, html, lcov in coverage/)
 python -I scripts/scene/build_scene.py   # regenerate the postcard scene plates (src/features/postcard/components/Scene/plates)
 ```
 
