@@ -1,9 +1,9 @@
 name: CI
 
 # Lint, type-check, unit tests and a production build. Release metadata is checked by release-validate.yml.
+# Every pull request, whatever its base, so stacked ticket PRs (based on the previous ticket's branch) are checked too.
 on:
   pull_request:
-    branches: [master, 'release/**']
   push:
     branches: [master]
 
