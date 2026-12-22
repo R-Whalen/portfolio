@@ -52,3 +52,7 @@ __pycache__/
 /playwright-report/
 /test-results/
 /blob-report/
+
+# mutation testing
+/reports/
+/.stryker-tmp/

@@ -37,12 +37,11 @@ function setup(media: Record<string, boolean> = { [FINE_HOVER]: true }) {
     </>,
   )
   const card = view.container.querySelector<HTMLElement>('[data-flipped]')!
-  const faces = {
-    front: screen.getByText('Front of the card').parentElement!,
-    back: screen.getByText('Bare paper').parentElement!,
-  }
-  return { user, card, faces, matchMedia, observers, unmount: view.unmount, nudge: () => card.querySelector('[data-nudging]')! }
+  return { user, card, matchMedia, observers, unmount: view.unmount, nudge: () => card.querySelector('[data-nudging]')! }
 }
+
+// The face that is not showing is made inert, so it leaves the tab order and the accessibility tree.
+const isInert = (text: string) => screen.getByText(text).closest('[inert]') !== null
 
 // Fake timers are scoped to the blocks that need them: user-event waits on a real setTimeout between actions, which
 // never fires under fake timers, so a block that clicks through user-event must not enable them.
@@ -53,19 +52,19 @@ const useFakeTimers = () =>
 
 describe('turning over', () => {
   it('starts face up with the back inert', () => {
-    const { card, faces } = setup()
+    const { card } = setup()
     expect(card).toHaveAttribute('data-flipped', 'false')
-    expect(faces.front).not.toHaveAttribute('inert')
-    expect(faces.back).toHaveAttribute('inert')
+    expect(isInert('Front of the card')).toBe(false)
+    expect(isInert('Bare paper')).toBe(true)
   })
 
   it('turns over from the cover button, swaps which face is inert and focuses the back', async () => {
-    const { user, card, faces } = setup()
+    const { user, card } = setup()
     await user.click(screen.getByRole('button', { name: 'Turn the postcard over' }))
 
     expect(card).toHaveAttribute('data-flipped', 'true')
-    expect(faces.front).toHaveAttribute('inert')
-    expect(faces.back).not.toHaveAttribute('inert')
+    expect(isInert('Front of the card')).toBe(true)
+    expect(isInert('Bare paper')).toBe(false)
     expect(screen.getByRole('heading', { name: 'Back of the card' })).toHaveFocus()
   })
 
@@ -199,7 +198,7 @@ describe('nudge', () => {
     expect(context.nudge()).toHaveAttribute('data-nudging', 'false')
   })
 
-  it('disconnects its observer and cancels the pending wobble on unmount', () => {
+  it('stops watching the card on unmount', () => {
     const context = setup()
     visible(context)
     const { instances } = context.observers

@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { describeWeatherCode, formatTemperature, getLiverpoolWeather } from './weather'
 
 describe('describeWeatherCode', () => {
@@ -61,8 +61,6 @@ describe('getLiverpoolWeather', () => {
   }
   const ok = (body: unknown) => () => Promise.resolve({ ok: true, json: () => Promise.resolve(body) })
 
-  afterEach(() => vi.unstubAllGlobals())
-
   it('returns the formatted temperature and condition', async () => {
     stubFetch(ok({ current: { temperature_2m: 11.6, weather_code: 61, is_day: 1 } }))
     await expect(getLiverpoolWeather()).resolves.toEqual({ temperature: '12', condition: 'raining' })
@@ -92,8 +90,10 @@ describe('getLiverpoolWeather', () => {
     expect(init.signal).toBeInstanceOf(AbortSignal)
   })
 
-  it('returns null when the response is not ok', async () => {
-    stubFetch(() => Promise.resolve({ ok: false, json: () => Promise.reject(new Error('unused')) }))
+  it('returns null when the response is not ok, even if the body looks like weather', async () => {
+    stubFetch(() =>
+      Promise.resolve({ ok: false, json: () => Promise.resolve({ current: { temperature_2m: 10, weather_code: 3 } }) }),
+    )
     await expect(getLiverpoolWeather()).resolves.toBeNull()
   })
 

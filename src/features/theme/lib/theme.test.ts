@@ -92,4 +92,16 @@ describe('applyTheme', () => {
     vi.advanceTimersByTime(1)
     expect(root.classList.contains('theme-fade')).toBe(false)
   })
+
+  it('restarts the fade when the theme changes again before it has finished', () => {
+    vi.useFakeTimers()
+    applyTheme('light')
+    vi.advanceTimersByTime(300)
+    applyTheme('dark')
+    vi.advanceTimersByTime(300)
+    expect(root.classList.contains('theme-fade')).toBe(true)
+
+    vi.advanceTimersByTime(300)
+    expect(root.classList.contains('theme-fade')).toBe(false)
+  })
 })

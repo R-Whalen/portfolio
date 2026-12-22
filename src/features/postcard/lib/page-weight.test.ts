@@ -29,10 +29,11 @@ describe('measurePageWeight', () => {
       resource: [
         resource('https://x.test/chunk', 100, { initiatorType: 'script' }),
         resource('https://x.test/app.js?v=2', 200),
+        resource('https://x.test/main.js', 50),
         resource('https://x.test/app.json', 400),
       ],
     })
-    expect(measurePageWeight()).toMatchObject({ bytes: 700, scriptBytes: 300 })
+    expect(measurePageWeight()).toMatchObject({ bytes: 750, scriptBytes: 350 })
   })
 
   it('flags the figure as approximate when a resource hides its size', () => {
@@ -40,6 +41,11 @@ describe('measurePageWeight', () => {
       resource: [resource('https://x.test/a.css', 100), resource('https://other.test/t.js', 0, { decodedBodySize: 0 })],
     })
     expect(measurePageWeight()).toMatchObject({ bytes: 100, requests: 2, approximate: true })
+  })
+
+  it('does not flag a resource that reports a transfer size but no body size', () => {
+    mockPerformanceEntries({ resource: [resource('https://x.test/a.css', 100, { decodedBodySize: 0 })] })
+    expect(measurePageWeight().approximate).toBe(false)
   })
 
   it('does not flag a cached resource that still reports a body size', () => {

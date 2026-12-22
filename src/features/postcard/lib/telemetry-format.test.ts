@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RATING_LABEL, formatBytes, formatMilliseconds, formatSeconds, formatShift } from './telemetry-format'
+import { formatBytes, formatMilliseconds, formatSeconds, formatShift } from './telemetry-format'
 
 describe('telemetry formatting', () => {
   it('shows milliseconds as seconds to two places', () => {
@@ -28,9 +28,5 @@ describe('telemetry formatting', () => {
       expect(formatBytes(1024 * 1024)).toBe('1.00 MB')
       expect(formatBytes(2.5 * 1024 * 1024)).toBe('2.50 MB')
     })
-  })
-
-  it('words each rating for people, not for the metric', () => {
-    expect(RATING_LABEL).toEqual({ good: 'Good', 'needs-improvement': 'Needs work', poor: 'Poor' })
   })
 })

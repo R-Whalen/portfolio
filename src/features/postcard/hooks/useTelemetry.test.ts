@@ -45,15 +45,10 @@ describe('useTelemetry vitals', () => {
     expect(result.current).toEqual({ vitals: {}, weight: null, connection: null })
   })
 
-  it('subscribes to every vital', async () => {
+  it('subscribes to every vital once, asking for every change in LCP and CLS, which keep moving until the visitor leaves', async () => {
     setup()
     await settle()
     Object.values(vitals).forEach((subscribe) => expect(subscribe).toHaveBeenCalledTimes(1))
-  })
-
-  it('asks for every change in LCP and CLS, which keep moving until the visitor leaves', async () => {
-    setup()
-    await settle()
     expect(vitals.onLCP).toHaveBeenCalledWith(expect.any(Function), { reportAllChanges: true })
     expect(vitals.onCLS).toHaveBeenCalledWith(expect.any(Function), { reportAllChanges: true })
     expect(vitals.onFCP).toHaveBeenCalledWith(expect.any(Function))
@@ -102,11 +97,6 @@ describe('useTelemetry page weight', () => {
 
     act(() => vi.advanceTimersByTime(1))
     expect(result.current.weight).toMatchObject({ bytes: 28_000, scriptBytes: 20_000, requests: 3, approximate: false })
-  })
-
-  it('observes buffered resource timings', () => {
-    const { observer } = setup(entries)
-    expect(observer.instances[0].entryTypes).toEqual(['resource'])
   })
 
   it('re-measures once, after the last of a burst of new resources', async () => {
@@ -160,6 +150,7 @@ describe('useTelemetry page weight', () => {
     const { result, unmount, observer } = setup(entries)
     await settle()
     unmount()
+    expect(vi.getTimerCount()).toBe(0)
     act(() => vi.advanceTimersByTime(1000))
 
     expect(observer.instances[0].disconnected).toBe(true)

@@ -32,7 +32,7 @@ The full standard, with the industry sources behind each rule, is `docs/testing.
    - real browser, layout, HTTP or a production build → Playwright
 3. Write the expected value as a literal taken from the spec, using `it.each` tables for branches and boundaries.
 4. Run it and record the result.
-5. **Mutation-check it:** change the code it guards once (flip a comparison, drop a call), watch it go red, then restore the code.
+5. **Mutation-check it.** For `lib/`, `hooks/` and `scripts/lib/`, run `npm run test:mutation -- --mutate <file>` (incremental) and record the changed files' score. Triage each survivor: add a behaviour test, call it equivalent with a reason, or report dead code. For components and e2e, break the code once by hand, watch it go red, then restore it.
 6. Move on. Each behaviour is proved once, at one layer.
 
 ## What gets a test
@@ -57,6 +57,7 @@ A file gets its own test when it has behaviour or a contract: logic, interaction
 - **Time.** Use `vi.useFakeTimers()` and `vi.setSystemTime()` with UTC instants. If user-event is in play, set it up with `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`.
 - **Network.** `vi.stubGlobal('fetch', …)`. Nothing goes over the network in tests.
 - **Queries.** By role, label or text. Use `data-*` only where the attribute is the contract.
+- **Mutation.** `npm run test:mutation -- --mutate src/features/postcard/lib/tilt.ts` for one file. Run the full `npm run test:mutation` before a release PR when logic changed. Stryker is not in CI, by design.
 - **Playwright.** Port 3100 on a production build. Use role locators and web-first assertions, and emulate `colorScheme` and `reducedMotion`. Phone sizes include toolbar height (390×664).
 
 ## Common mistakes

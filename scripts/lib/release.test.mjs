@@ -17,6 +17,18 @@ describe('validateRelease', () => {
     expect(validateRelease(valid)).toEqual({ errors: [], version: '2.5.0', tag: 'v2.5.0' })
   })
 
+  it('accepts multi-digit version parts', () => {
+    const version = '10.20.30'
+    const { errors } = validateRelease({ pkg: { version }, lock: lockFor(version), notes: note('v10.20.30'), tags: [] })
+    expect(errors).toEqual([])
+  })
+
+  it('needs only the package, so a missing note is the one thing reported', () => {
+    expect(validateRelease({ pkg: { version: '2.5.0' } }).errors).toEqual([
+      'Missing release note release-notes/v2.5.0.md. Create it to match package.json version 2.5.0.',
+    ])
+  })
+
   it('treats an absent lockfile as fine', () => {
     expect(validateRelease({ ...valid, lock: null }).errors).toEqual([])
   })
@@ -27,6 +39,7 @@ describe('validateRelease', () => {
     ['a leading zero', '02.5.0'],
     ['a pre-release suffix', '2.5.0-beta'],
     ['a non-string', 250],
+    ['an array that reads as SemVer', ['2.5.0']],
   ])('rejects a version with %s and stops before other checks', (_label, version) => {
     const { errors } = validateRelease({ ...valid, pkg: { version }, notes: null, tags: ['x'] })
     expect(errors).toEqual([`package.json version "${version}" is not valid SemVer (MAJOR.MINOR.PATCH).`])
@@ -36,6 +49,7 @@ describe('validateRelease', () => {
     ['top-level version', { version: '2.4.0', packages: { '': { version: '2.5.0' } } }],
     ['root package version', { version: '2.5.0', packages: { '': { version: '2.4.0' } } }],
     ['root package entry', { version: '2.5.0', packages: {} }],
+    ['packages section', { version: '2.5.0' }],
   ])('reports a lockfile mismatch in the %s', (_label, lock) => {
     const { errors } = validateRelease({ ...valid, lock })
     expect(errors).toEqual([expect.stringContaining('package-lock.json version does not match package.json (2.5.0)')])
@@ -117,6 +131,16 @@ describe('validateRelease against a base ref', () => {
     expect(withBase('2.5.0', '2.5.0', [file])).toEqual([])
   })
 
+  it.each([
+    'src/release-notes/loader.ts',
+    'src/.github/config.ts',
+    'src/tickets/form.tsx',
+    'src/scripts/run.ts',
+    'src/content/post.mdx',
+  ])('requires a bump for %s, which only looks non-functional', (file) => {
+    expect(withBase('2.5.0', '2.5.0', [file])).toHaveLength(1)
+  })
+
   it('requires a bump when any one changed file is functional', () => {
     expect(withBase('2.5.0', '2.5.0', ['README.md', 'src/config/site.ts'])).toHaveLength(1)
   })
@@ -137,6 +161,8 @@ describe('compareVersions', () => {
     ['3.0.0', '2.99.99', 1],
     ['2.5.0', '2.5.0', 0],
     ['1.9.9', '2.0.0', -1],
+    ['2.5.0', '2.5.1', -1],
+    ['2.4.9', '2.5.0', -1],
   ])('compares %s with %s numerically, not lexically', (a, b, sign) => {
     expect(Math.sign(compareVersions(a, b))).toBe(sign)
   })

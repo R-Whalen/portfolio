@@ -1,8 +1,6 @@
 import { test, expect } from './fixtures'
 
-test.describe('mobile menu', () => {
-  test.skip(({ isMobile }) => !isMobile, 'the menu only exists below 768px')
-
+test.describe('mobile menu', { tag: '@phone' }, () => {
   test('opens, closes on Escape, and closes when a link is chosen', async ({ page }) => {
     await page.goto('/')
     const button = page.getByRole('button', { name: 'Menu' })

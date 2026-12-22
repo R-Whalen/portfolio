@@ -26,8 +26,8 @@ describe('Timeline', () => {
   })
 
   it('places main-line stops left to right, ending at the terminus, with the branch inside the line', () => {
-    const { container } = render(<Timeline />)
-    const items = [...container.querySelectorAll('li')]
+    render(<Timeline />)
+    const items = screen.getAllByRole('listitem')
     const main = items.filter((item) => item.getAttribute('data-line') === 'main').map(at)
 
     expect(main).toEqual([...main].sort((a, b) => a - b))
@@ -39,8 +39,9 @@ describe('Timeline', () => {
   })
 
   it('marks how far along the line today is, short of the terminus', () => {
-    const { container } = render(<Timeline />)
-    const now = Number((container.querySelector('[style*="--now"]') as HTMLElement).style.getPropertyValue('--now'))
+    render(<Timeline />)
+    const map = screen.getByRole('list').closest<HTMLElement>('[style*="--now"]')!
+    const now = Number(map.style.getPropertyValue('--now'))
     expect(now).toBeGreaterThan(0)
     expect(now).toBeLessThan(1)
   })

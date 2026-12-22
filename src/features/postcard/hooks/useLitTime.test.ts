@@ -33,11 +33,24 @@ describe('useLitTime', () => {
     expect(result.current).toBe(1450)
   })
 
-  it('observes buffered LCP entries', () => {
+  it('counts a paint that happened before the page hydrated', () => {
+    mockPerformanceObserver({ 'largest-contentful-paint': [{ startTime: 640 }] })
+    mockPerformanceEntries({})
+    const { result } = renderHook(() => useLitTime())
+    act(() => vi.advanceTimersByTime(600))
+
+    expect(result.current).toBe(640)
+  })
+
+  it('keeps the last paint when a later batch is empty', () => {
     const { instances } = mockPerformanceObserver()
     mockPerformanceEntries({})
-    renderHook(() => useLitTime())
-    expect(instances[0].entryTypes).toEqual(['largest-contentful-paint'])
+    const { result } = renderHook(() => useLitTime())
+    act(() => instances[0].emit([{ startTime: 900 }]))
+    act(() => instances[0].emit([]))
+    act(() => vi.advanceTimersByTime(600))
+
+    expect(result.current).toBe(900)
   })
 
   it('falls back to the navigation timing where the browser has no LCP', () => {
@@ -87,9 +100,21 @@ describe('useLitTime', () => {
     const { result, unmount } = renderHook(() => useLitTime())
     act(() => instances[0].emit([{ startTime: 700 }]))
     unmount()
+    expect(vi.getTimerCount()).toBe(0)
     act(() => vi.advanceTimersByTime(5000))
 
     expect(instances[0].disconnected).toBe(true)
     expect(result.current).toBeNull()
+  })
+
+  it('does not start reading if it unmounts before the page has loaded', () => {
+    setReadyState('loading')
+    mockPerformanceObserver()
+    mockPerformanceEntries({})
+    const { unmount } = renderHook(() => useLitTime())
+    unmount()
+    window.dispatchEvent(new Event('load'))
+
+    expect(vi.getTimerCount()).toBe(0)
   })
 })

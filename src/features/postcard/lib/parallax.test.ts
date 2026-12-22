@@ -62,6 +62,13 @@ describe('startParallaxFallback', () => {
     stop()
   })
 
+  it('listens passively, so scrolling is never held up by the handler', () => {
+    const listen = vi.spyOn(window, 'addEventListener')
+    const stop = startParallaxFallback(scene)
+    expect(listen).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true })
+    stop()
+  })
+
   it('stops listening once cleaned up', () => {
     const stop = startParallaxFallback(scene)
     stop()
