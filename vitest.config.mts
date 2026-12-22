@@ -23,7 +23,14 @@ export default defineConfig({
         'src/**/*.d.ts',
         'src/**/*.scss',
         'src/features/postcard/components/Scene/plates/**',
+        // Routing-only files and async server components: Vitest cannot render them, so e2e covers them.
+        'src/app/layout.tsx',
+        'src/app/page.tsx',
+        'src/features/postcard/components/Postcard/Postcard.tsx',
+        'src/features/postcard/components/PostcardBack/PostcardBack.tsx',
       ],
+      // A regression floor set just under what the behaviour tests reach, not a target to chase.
+      thresholds: { statements: 90, branches: 90, functions: 85, lines: 90 },
     },
   },
 })

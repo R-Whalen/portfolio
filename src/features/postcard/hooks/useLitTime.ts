@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { chooseLitTime } from '../lib/lit-time'
 
 export function useLitTime() {
   const [ms, setMs] = useState<number | null>(null)
@@ -20,11 +21,8 @@ export function useLitTime() {
     }
 
     const show = () => {
-      let value = lcp
-      if (!value) {
-        const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-        value = nav ? nav.loadEventEnd || nav.domContentLoadedEventEnd : 0
-      }
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+      const value = chooseLitTime(lcp, nav)
       if (value) setMs(value)
     }
     const schedule = () => {

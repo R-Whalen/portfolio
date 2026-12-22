@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { londonHourAndMinute, londonTimePhrase, timePhrase } from './time-phrase'
+import { londonHourAndMinute, londonTimePhrase, msUntilNextMinute, timePhrase } from './time-phrase'
 
 describe('timePhrase', () => {
   it.each([
@@ -96,5 +96,18 @@ describe('londonTimePhrase', () => {
   it('phrases the London time of the given instant', () => {
     expect(londonTimePhrase(new Date('2026-07-01T07:30:00Z'))).toBe('half past eight in the morning')
     expect(londonTimePhrase(new Date('2026-01-15T07:30:00Z'))).toBe('half past seven in the morning')
+  })
+})
+
+describe('msUntilNextMinute', () => {
+  const MINUTE = 60_000
+
+  it('waits the remainder of the current minute', () => {
+    expect(msUntilNextMinute(Date.UTC(2026, 0, 1, 12, 0, 45))).toBe(15_000)
+    expect(msUntilNextMinute(Date.UTC(2026, 0, 1, 12, 0, 0, 1))).toBe(MINUTE - 1)
+  })
+
+  it('waits a whole minute when exactly on the minute, so a tick never fires twice at once', () => {
+    expect(msUntilNextMinute(Date.UTC(2026, 0, 1, 12, 0, 0))).toBe(MINUTE)
   })
 })
