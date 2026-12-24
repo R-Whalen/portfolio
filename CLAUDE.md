@@ -8,7 +8,7 @@ Personal portfolio site for Robert Whalen. Rebuilt from scratch in v2.0.0 as a N
 - Never commit secrets. `.env` is gitignored; real values live in Vercel project env vars.
 - All copy is public text about a real person. Don't invent employers, dates, projects, stats or testimonials. Use a visible `{{OWNER: …}}` placeholder instead.
 - Don't publish personal contact details (phone number, home address) on the site unless explicitly asked.
-- Run `npm run build` before you call a change done. There is no test suite yet, so a successful production build plus `npm run lint` is the main check.
+- Before you call a change done, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. CI (`.github/workflows/ci.yml`) runs the same gate on every PR.
 
 ## Commands
 
@@ -17,6 +17,14 @@ npm run dev     # local dev server (http://localhost:3000)
 npm run build   # production build — run before finishing any change
 npm run start   # serve the production build
 npm run lint    # ESLint (flat config, eslint-config-next)
+npm run typecheck       # tsc --noEmit, test files included
+npm test                # Vitest unit tests (jsdom), co-located *.test.ts(x)
+npm run test:watch      # Vitest in watch mode
+npm run test:coverage   # unit tests with v8 coverage (text, html, lcov in coverage/)
+npm run test:scene      # scene builder unittest: regenerated plates must match the committed ones
+npm run test:e2e        # Playwright on a production build at port 3100 (builds first; first run: npx playwright install chromium)
+npm run test:e2e:ui     # Playwright UI mode
+npm run test:mutation   # Stryker over lib/, hooks/, scripts/lib (minutes; add -- --mutate <file> to target)
 python -I scripts/scene/build_scene.py   # regenerate the postcard scene plates (src/features/postcard/components/Scene/plates)
 ```
 
@@ -47,9 +55,11 @@ src/
     abstracts/         _tokens (SCSS aliases of CSS vars), _breakpoints, _mixins; emit no CSS
     base/              _root (token CSS vars, dark + light), _reset, _utilities
     globals.scss       The only global stylesheet, imported once in app/layout.tsx
+  test/                Test-only setup and browser fakes. Never imported by app code.
+docs/testing.md        Testing standard (principles, sources, recipes, checklist)
 public/                Static assets
 release-notes/         One file per version
-scripts/               validate-release.mjs
+scripts/               validate-release.mjs (rules in lib/release.mjs), scene builder, test runners
 design/                Untracked, gitignored proof-of-concepts. Never stage.
 ```
 
@@ -73,6 +83,26 @@ Exports:     named; default only where Next requires (page, layout, route files)
 - British English in user-facing copy.
 - Cookies: adding analytics beyond Vercel's, embeds or pixels requires a consent banner first.
 
+## Testing
+
+`docs/testing.md` is the testing standard: the principles, the industry sources behind them, the layer guide, recipes and the review checklist. Read it before writing or reviewing tests. The rules that apply to every change:
+
+- **Quality over coverage.** One sharp test per behaviour that could regress, at the cheapest layer that proves it: `lib/` unit test, then component test, then Playwright. Never write a test only to raise coverage. The thresholds in `vitest.config.mts` are a regression floor, not a target.
+- **The spec is the oracle.** Expected values are literals from the acceptance criteria or a documented contract, never copied from the code's output. When spec and code disagree, the test stays red and the mismatch is reported.
+- **Test behaviour through the public interface.** Query by role, label or text, and assert what a user or caller sees. Use `data-*` only where the attribute is the contract the CSS reads. No whole-component snapshots.
+- **Every test must be able to fail.** Break the code once, watch the test go red, restore it, and say what you broke in the PR.
+- **Deterministic and fast.** No real network, clock or timezone. Fake only at the process boundary, with the fakes in `src/test/browser-mocks.ts`. No sleeps in Playwright.
+- **Every bug fix starts with a failing test** that reproduces it.
+
+### Code writing and test writing are separate roles
+
+The agent or person who writes production code doesn't write its tests.
+
+- The **test oracle** writes `*.test.*`, `e2e/**` and `src/test/**` from the ticket's acceptance criteria and the public interface, before reading the implementation. It never edits production code. It asks for a seam (logic moved into `lib/`, a dependency passed in) when it needs one.
+- The **implementer** writes production code until the oracle's tests pass. It never edits or deletes a test to make it pass, and raises any disagreement with the product owner.
+- In multi-agent work, dispatch the `test-oracle` agent (`.claude/agents/test-oracle.md`, which loads the `testing-oracle` skill) for each ticket's tests, separately from the implementer.
+- In solo work, play both roles in sequence: tests from the spec first, then the code.
+
 ## Versioning and release rules
 
 Version lives in `package.json` (SemVer). Tags are `v<version>`.
@@ -85,4 +115,4 @@ Version lives in `package.json` (SemVer). Tags are `v<version>`.
 
 ## Bulk work
 
-Use the `orchestrating-ticket-releases` skill. Integration branch `release/<x.y.z>` cut from `master`; one branch and PR per ticket; PR descriptions follow `.github/pull_request_template.md`. The owner merges everything. Ticket and audit planning files stay uncommitted unless told otherwise. Stage explicit paths, never `git add -A`.
+Use the `orchestrating-ticket-releases` skill. Integration branch `release/<x.y.z>` cut from `master`; one branch and PR per ticket; PR descriptions follow `.github/pull_request_template.md`. For each ticket, dispatch the `test-oracle` agent separately from the implementer (see Testing), and record in the PR who wrote the tests. The owner merges everything. Ticket and audit planning files stay uncommitted unless told otherwise. Stage explicit paths, never `git add -A`.

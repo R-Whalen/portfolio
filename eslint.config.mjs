@@ -27,7 +27,7 @@ const config = [
       'no-restricted-imports': ['error', { patterns: [noDeepFeatureImports, ...sharedMustStayBelow] }],
     },
   },
-  { ignores: ['design/**', '.next/**', 'out/**', 'build/**', 'next-env.d.ts'] },
+  { ignores: ['design/**', 'coverage/**', '.next/**', 'out/**', 'build/**', 'next-env.d.ts'] },
 ]
 
 export default config

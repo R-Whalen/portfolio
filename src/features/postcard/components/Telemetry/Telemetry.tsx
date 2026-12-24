@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { useTelemetry, type Rating, type Reading, type VitalName } from '../../hooks/useTelemetry'
+import { RATING_LABEL, formatBytes, formatMilliseconds, formatSeconds, formatShift } from '../../lib/telemetry-format'
 import styles from './Telemetry.module.scss'
 
 type Unit = { short: string; long: string }
@@ -10,23 +11,13 @@ const SECONDS: Unit = { short: 's', long: 'seconds' }
 const MILLISECONDS: Unit = { short: 'ms', long: 'milliseconds' }
 const NO_UNIT: Unit = { short: '', long: '' }
 
-const RATING_LABEL: Record<Rating, string> = {
-  good: 'Good',
-  'needs-improvement': 'Needs work',
-  poor: 'Poor',
-}
-
 const VITALS: { name: VitalName; label: string; unit: Unit; format: (value: number) => string; waiting: string }[] = [
-  { name: 'lcp', label: 'Lit in', unit: SECONDS, format: (v) => (v / 1000).toFixed(2), waiting: 'Measuring' },
-  { name: 'fcp', label: 'First paint', unit: SECONDS, format: (v) => (v / 1000).toFixed(2), waiting: 'Measuring' },
-  { name: 'ttfb', label: 'Server reply', unit: MILLISECONDS, format: (v) => Math.round(v).toString(), waiting: 'Measuring' },
-  { name: 'cls', label: 'Layout shift', unit: NO_UNIT, format: (v) => v.toFixed(3), waiting: 'Measuring' },
-  { name: 'inp', label: 'Tap to response', unit: MILLISECONDS, format: (v) => Math.round(v).toString(), waiting: 'Waiting for your first tap or click' },
+  { name: 'lcp', label: 'Lit in', unit: SECONDS, format: formatSeconds, waiting: 'Measuring' },
+  { name: 'fcp', label: 'First paint', unit: SECONDS, format: formatSeconds, waiting: 'Measuring' },
+  { name: 'ttfb', label: 'Server reply', unit: MILLISECONDS, format: formatMilliseconds, waiting: 'Measuring' },
+  { name: 'cls', label: 'Layout shift', unit: NO_UNIT, format: formatShift, waiting: 'Measuring' },
+  { name: 'inp', label: 'Tap to response', unit: MILLISECONDS, format: formatMilliseconds, waiting: 'Waiting for your first tap or click' },
 ]
-
-function formatBytes(bytes: number) {
-  return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} kB`
-}
 
 function Marker({ rating }: { rating: Rating }) {
   return (

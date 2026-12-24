@@ -1,11 +1,9 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { londonTimePhrase } from '../../lib/time-phrase'
+import { londonTimePhrase, msUntilNextMinute } from '../../lib/time-phrase'
 import type { Weather } from '../../lib/weather'
 import styles from './PostScript.module.scss'
-
-const MINUTE = 60_000
 
 // Ticks on the minute so the phrase changes as the clock does, not up to a minute late.
 function subscribe(onChange: () => void) {
@@ -14,7 +12,7 @@ function subscribe(onChange: () => void) {
     timer = setTimeout(() => {
       onChange()
       schedule()
-    }, MINUTE - (Date.now() % MINUTE))
+    }, msUntilNextMinute(Date.now()))
   }
   schedule()
   return () => clearTimeout(timer)

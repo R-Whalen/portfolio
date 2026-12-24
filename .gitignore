@@ -33,9 +33,26 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Claude Code local files
-.claude/
+# Claude Code local files. The test oracle's agent and skill are shared because CLAUDE.md and docs/testing.md rely on them.
+.claude/*
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/test-oracle.md
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/testing-oracle/
 .playwright-mcp/
 
 # Design explorations (proof-of-concepts, not shipped)
 /design/
+
+__pycache__/
+
+# playwright
+/playwright-report/
+/test-results/
+/blob-report/
+
+# mutation testing
+/reports/
+/.stryker-tmp/
