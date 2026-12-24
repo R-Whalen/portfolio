@@ -1,4 +1,4 @@
-import { vi } from 'vitest'
+import { onTestFinished, vi } from 'vitest'
 
 // jsdom lacks most of the browser APIs the site leans on. These fakes are installed per test, and
 // `unstubGlobals` in vitest.config.mts removes them again. Each returns a handle so a test can drive the browser.
@@ -54,6 +54,7 @@ export function mockMatchMedia(initial: Record<string, boolean> = {}) {
 }
 
 export type FakeIntersectionObserver = {
+  options: IntersectionObserverInit | undefined
   observed: Element[]
   disconnected: boolean
   trigger(entries: Array<Partial<IntersectionObserverEntry> & { target: Element }>): void
@@ -68,8 +69,9 @@ export function mockIntersectionObserver() {
     readonly thresholds: readonly number[] = []
     private readonly handle: FakeIntersectionObserver
 
-    constructor(private readonly callback: IntersectionObserverCallback) {
+    constructor(private readonly callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
       this.handle = {
+        options,
         observed: [],
         disconnected: false,
         trigger: (entries) => this.callback(entries as IntersectionObserverEntry[], this as unknown as IntersectionObserver),
@@ -161,4 +163,53 @@ export function mockViewTransition() {
       delete (document as { startViewTransition?: unknown }).startViewTransition
     },
   }
+}
+
+const POPOVER_OPEN = 'data-popover-open'
+
+// jsdom has no Popover API. This gives `[popover]` elements show/hide, `beforetoggle`/`toggle` events with the
+// right `newState`, `:popover-open` matching, and the open/close wiring of a `popovertarget` button. It does not
+// light-dismiss (outside click, Escape): a test that needs that calls `hidePopover()` itself.
+export function mockPopover() {
+  const toggle = (element: HTMLElement, newState: 'open' | 'closed') => {
+    const oldState = element.hasAttribute(POPOVER_OPEN) ? 'open' : 'closed'
+    if (oldState === newState) return
+    element.dispatchEvent(new ToggleEvent('beforetoggle', { oldState, newState }))
+    // jsdom's own stylesheet hides every [popover] it cannot match as :popover-open, which also blocks focus.
+    element.style.display = newState === 'open' ? 'block' : ''
+    if (newState === 'open') element.setAttribute(POPOVER_OPEN, '')
+    else element.removeAttribute(POPOVER_OPEN)
+    element.dispatchEvent(new ToggleEvent('toggle', { oldState, newState }))
+  }
+  const proto = HTMLElement.prototype as unknown as Record<string, unknown>
+  proto.showPopover = function (this: HTMLElement) {
+    toggle(this, 'open')
+  }
+  proto.hidePopover = function (this: HTMLElement) {
+    toggle(this, 'closed')
+  }
+
+  const translate = (selector: string) => selector.replace(/:popover-open/g, `[${POPOVER_OPEN}]`)
+  const matches = Element.prototype.matches
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) {
+    return matches.call(this, translate(selector))
+  })
+  const querySelector = Document.prototype.querySelector
+  vi.spyOn(Document.prototype, 'querySelector').mockImplementation(function (this: Document, selector: string) {
+    return querySelector.call(this, translate(selector))
+  })
+
+  const onClick = (event: MouseEvent) => {
+    const trigger = (event.target as Element).closest('[popovertarget]')
+    const target = trigger && document.getElementById(trigger.getAttribute('popovertarget') ?? '')
+    if (!target) return
+    toggle(target, target.hasAttribute(POPOVER_OPEN) ? 'closed' : 'open')
+  }
+  document.addEventListener('click', onClick)
+
+  onTestFinished(() => {
+    document.removeEventListener('click', onClick)
+    delete proto.showPopover
+    delete proto.hidePopover
+  })
 }

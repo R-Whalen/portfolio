@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { pointerToTilt, stepTilt, type TiltState } from '../../lib/tilt'
 import { FlipContext } from './FlipContext'
 import styles from './FlipCard.module.scss'
 
@@ -11,27 +12,9 @@ type FlipCardProps = {
 
 const NUDGE_DELAY_MS = 3000
 const NUDGE_VISIBLE_RATIO = 0.6
-// Each frame closes this share of the gap to the pointer: slow enough to feel weighted, quick enough to follow.
-const TILT_FOLLOW = 0.14
-const TILT_SETTLED = 0.001
 const INTERACTIVE = 'a, button, input, select, textarea, summary, label, [role="button"], [role="link"], [contenteditable]'
 const FINE_HOVER = '(hover: hover) and (pointer: fine)'
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
-
-const clamp = (value: number) => Math.max(-1, Math.min(1, value))
-
-type TiltState = { x: number; y: number; targetX: number; targetY: number; frame: number }
-
-function stepTilt(state: TiltState) {
-  state.x += (state.targetX - state.x) * TILT_FOLLOW
-  state.y += (state.targetY - state.y) * TILT_FOLLOW
-  const settled = Math.abs(state.targetX - state.x) < TILT_SETTLED && Math.abs(state.targetY - state.y) < TILT_SETTLED
-  if (settled) {
-    state.x = state.targetX
-    state.y = state.targetY
-  }
-  return settled
-}
 
 export function FlipCard({ front, back }: FlipCardProps) {
   const [flipped, setFlipped] = useState(false)
@@ -40,7 +23,7 @@ export function FlipCard({ front, back }: FlipCardProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const changed = useRef(false)
   const touched = useRef(false)
-  const tilt = useRef({ x: 0, y: 0, targetX: 0, targetY: 0, frame: 0 })
+  const tilt = useRef<TiltState>({ x: 0, y: 0, targetX: 0, targetY: 0, frame: 0 })
 
   const aimTilt = useCallback((x: number, y: number) => {
     const state = tilt.current
@@ -75,10 +58,8 @@ export function FlipCard({ front, back }: FlipCardProps) {
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (flipped || event.pointerType === 'touch' || !tiltEnabled()) return
     const rect = event.currentTarget.getBoundingClientRect()
-    aimTilt(
-      clamp(((event.clientX - rect.left) / rect.width) * 2 - 1),
-      clamp(((event.clientY - rect.top) / rect.height) * 2 - 1),
-    )
+    const { x, y } = pointerToTilt(event.clientX, event.clientY, rect)
+    aimTilt(x, y)
   }
 
   const onPointerLeave = () => {

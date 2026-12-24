@@ -38,3 +38,9 @@ export function londonTimePhrase(date: Date = new Date()) {
   const { hour, minute } = londonHourAndMinute(date)
   return timePhrase(hour, minute)
 }
+
+const MINUTE_MS = 60_000
+
+export function msUntilNextMinute(now: number) {
+  return MINUTE_MS - (now % MINUTE_MS)
+}
