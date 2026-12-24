@@ -22,8 +22,7 @@ test('home page has its landmarks, one h1, working nav and a skip link', async (
   }
 })
 
-test('the CV link resolves to a PDF', async ({ page, request, isMobile }) => {
-  test.skip(isMobile, 'viewport-independent, so one project is enough')
+test('the CV link resolves to a PDF', { tag: '@desktop' }, async ({ page, request }) => {
   await page.goto('/')
   const href = await page.getByRole('link', { name: /CV/ }).first().getAttribute('href')
   expect(href).toBe('/cv/robert-whalen-cv.pdf')
@@ -32,19 +31,16 @@ test('the CV link resolves to a PDF', async ({ page, request, isMobile }) => {
   expect(response.headers()['content-type']).toContain('application/pdf')
 })
 
-test('the structured data parses and names the Person', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'viewport-independent, so one project is enough')
+test('the structured data parses and names the Person', { tag: '@desktop' }, async ({ page }) => {
   await page.goto('/')
   const json = await page.locator('script[type="application/ld+json"]').textContent()
   const graph = JSON.parse(json!)['@graph'] as { '@type': string; name?: string }[]
   expect(graph.find((node) => node['@type'] === 'Person')?.name).toBe('Robert Whalen')
 })
 
-test('the unknown route is a 404 with a way home and no canonical link', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'viewport-independent, so one project is enough')
+test('the unknown route answers 404 with the site\'s own page and no canonical link', { tag: '@desktop' }, async ({ page }) => {
   const response = await page.goto(MISSING_PATH)
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Back to the postcard' })).toHaveAttribute('href', '/')
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
 })

@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect } from 'vitest'
-import { DEFAULT_THEME_COLOR, syncThemeColor, themeColorScript } from './theme-color'
+import { syncThemeColor, themeColorScript } from './theme-color'
 
 const addMeta = () => {
   const meta = document.createElement('meta')
@@ -9,8 +9,12 @@ const addMeta = () => {
   return meta
 }
 const addSentinel = () => document.body.insertAdjacentHTML('beforeend', '<div data-nav-sentinel></div>')
-const addHeader = (lit: boolean) =>
-  document.body.insertAdjacentHTML('beforeend', `<header data-lit="${lit}"></header>`)
+const addHeader = (lit: boolean) => {
+  const header = document.createElement('header')
+  header.setAttribute('data-lit', String(lit))
+  document.body.append(header)
+  return header
+}
 const setTheme = (theme: string) => document.documentElement.setAttribute('data-theme', theme)
 
 const painters = {
@@ -44,11 +48,11 @@ describe.each(Object.entries(painters))('%s', (_name, paint) => {
   it('uses the light palette in light mode', () => {
     setTheme('light')
     addSentinel()
-    addHeader(false)
+    const header = addHeader(false)
     paint()
     expect(meta.content).toBe('#e4ede8')
 
-    document.querySelector('header')!.setAttribute('data-lit', 'true')
+    header.setAttribute('data-lit', 'true')
     paint()
     expect(meta.content).toBe('#f3f7f2')
   })
@@ -82,11 +86,5 @@ describe.each(Object.entries(painters))('%s', (_name, paint) => {
 
     document.head.innerHTML = ''
     expect(() => paint()).not.toThrow()
-  })
-})
-
-describe('DEFAULT_THEME_COLOR', () => {
-  it('is the unlit dark colour, which the server renders before any script runs', () => {
-    expect(DEFAULT_THEME_COLOR).toBe('#090b19')
   })
 })

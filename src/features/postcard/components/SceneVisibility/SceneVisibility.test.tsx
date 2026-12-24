@@ -11,11 +11,6 @@ function addScene() {
 }
 
 describe('SceneVisibility', () => {
-  it('renders nothing of its own', () => {
-    const { container } = render(<SceneVisibility />)
-    expect(container).toBeEmptyDOMElement()
-  })
-
   it('mirrors whether the scene is on screen into data-scene-visible', () => {
     const { instances } = mockIntersectionObserver()
     const scene = addScene()

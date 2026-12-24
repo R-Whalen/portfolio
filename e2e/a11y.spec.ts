@@ -18,24 +18,21 @@ for (const scheme of ['dark', 'light'] as const) {
   })
 }
 
-test('the back of the card has no violations', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'covered once, on desktop')
+test('the back of the card has no violations', { tag: '@desktop' }, async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Turn the postcard over' }).click()
   await expect(page.locator('[data-flipped]')).toHaveAttribute('data-flipped', 'true')
   expect(await violations(page)).toEqual([])
 })
 
-test('the open mobile menu has no violations', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the menu only exists on the phone layout')
+test('the open mobile menu has no violations', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Menu' }).click()
   await expect(page.getByRole('navigation', { name: 'Main (menu)' })).toBeVisible()
   expect(await violations(page)).toEqual([])
 })
 
-test('the 404 page has no violations', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'covered once, on desktop')
+test('the 404 page has no violations', { tag: '@desktop' }, async ({ page }) => {
   await page.goto(MISSING_PATH)
   expect(await violations(page)).toEqual([])
 })

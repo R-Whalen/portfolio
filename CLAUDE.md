@@ -24,6 +24,7 @@ npm run test:coverage   # unit tests with v8 coverage (text, html, lcov in cover
 npm run test:scene      # scene builder unittest: regenerated plates must match the committed ones
 npm run test:e2e        # Playwright on a production build at port 3100 (builds first; first run: npx playwright install chromium)
 npm run test:e2e:ui     # Playwright UI mode
+npm run test:mutation   # Stryker over lib/, hooks/, scripts/lib (minutes; add -- --mutate <file> to target)
 python -I scripts/scene/build_scene.py   # regenerate the postcard scene plates (src/features/postcard/components/Scene/plates)
 ```
 

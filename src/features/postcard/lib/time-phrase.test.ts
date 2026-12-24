@@ -57,6 +57,22 @@ describe('timePhrase', () => {
     expect(timePhrase(hour, minute)).toBe(expected)
   })
 
+  it.each([
+    [1, 'one'],
+    [2, 'two'],
+    [3, 'three'],
+    [4, 'four'],
+    [5, 'five'],
+    [6, 'six'],
+    [7, 'seven'],
+    [8, 'eight'],
+    [9, 'nine'],
+    [10, 'ten'],
+    [11, 'eleven'],
+  ])('names %i o\'clock in the morning as "%s"', (hour, word) => {
+    expect(timePhrase(hour, 0)).toBe(`just gone ${word} in the morning`)
+  })
+
   it('switches period names at 12:00 and 18:00', () => {
     expect(timePhrase(11, 0)).toBe('just gone eleven in the morning')
     expect(timePhrase(12, 0)).toBe('just gone midday')

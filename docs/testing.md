@@ -39,8 +39,9 @@ In this repo:
 A test that cannot fail adds runtime and false confidence. Mutation testing measures this directly: it makes small changes to the code (a flipped comparison, a removed call) and checks that some test fails. Google runs diff-based mutation testing in code review, and engineers rated its findings useful 80% of the time [10]. Coverage cannot do this: it records that a line ran, not that anything checked the result [3].
 
 In this repo:
-- When you write a test, break the code it guards once, watch the test go red, then restore the code. Record what you broke in the PR.
-- Stryker (`npm run test:mutation`) runs over the logic modules. CI runs it weekly and on demand, not on every PR, because of its runtime. A surviving mutant means either a missing test or dead code, and both are worth a look.
+- For `lib/`, `hooks/` and `scripts/lib/`, run Stryker on the files you changed: `npm run test:mutation -- --mutate <file>` (several files: repeat the flag or comma-separate). It is incremental, so only mutants affected by a change are rerun. Record the score of the changed files in the PR. A survivor means a missing test, an equivalent mutant (no observable difference, say so in the PR) or dead code, and each is worth a look.
+- For components and Playwright specs, which Stryker does not mutate, break the code once by hand, watch the test go red, then restore it. Record what you broke in the PR.
+- Before a release PR in which logic changed, run the full `npm run test:mutation`. `thresholds.break` in `stryker.config.mjs` makes it fail loudly below the floor. Stryker is not run in CI, by design: a full run takes minutes, one PR rarely changes more than a few modules, and the oracle already runs it on every logic change.
 
 ### 5. Coverage is a floor, not a target
 
@@ -60,7 +61,7 @@ In this repo:
 - No real clock. Use `vi.useFakeTimers()` and `vi.setSystemTime()` with fixed UTC instants. The site formats times for Europe/London explicitly, so tests never depend on the machine's timezone.
 - No order dependence. The Vitest config restores mocks, globals and env vars after every test, and `src/test/setup.ts` resets the document and storage.
 - No arbitrary sleeps in Playwright. Use web-first assertions (`await expect(locator).toHaveAttribute(...)`), which retry until the condition holds [7].
-- Time budget: the unit suite stays under about 20 s locally. The e2e suite stays under about 3 minutes in CI.
+- Time budget: the unit suite stays under about 20 s locally (about 7 s now). Files with no DOM dependency run in a Node project (see `NODE_TESTS` in `vitest.config.mts`) because creating jsdom costs more than most of those tests; anything not listed runs in jsdom. The e2e suite stays under about 3 minutes in CI.
 
 ### 7. Use real code; fake only at the process boundary
 
@@ -103,12 +104,12 @@ Google's "Beyoncé Rule": if you liked it, you should have put a test on it [2].
 | Layer | Tool | Where | What it proves | Runs |
 |---|---|---|---|---|
 | Static | ESLint (flat config), `tsc --noEmit` | whole repo | Layering rules, hooks rules, types | Every PR |
-| Unit | Vitest (jsdom) | `src/**/lib/*.test.ts`, `scripts/**/*.test.mjs` | Pure logic: phrases, formatting, maths, validators | Every PR |
+| Unit | Vitest (Node for DOM-free files, otherwise jsdom) | `src/**/lib/*.test.ts`, `scripts/**/*.test.mjs` | Pure logic: phrases, formatting, maths, validators | Every PR |
 | Component | Vitest + Testing Library + user-event | `src/**/*.test.tsx` | Interaction, ARIA state, focus, the data attributes the CSS reads | Every PR |
 | Tooling | Vitest, Python `unittest` | `scripts/lib/*.test.mjs`, `scripts/scene/test_build_scene.py` | The release validator's rules; generated scene plates match the builder | Every PR |
 | End to end | Playwright | `e2e/*.spec.ts` | Real browser on a production build: theme without flash, menu popover, card flip and focus, header lighting, routes, headers, phone viewports | Every PR |
 | Accessibility | axe-core in Playwright | `e2e/` | WCAG 2.2 A/AA rules that automation can check, in both themes | Every PR |
-| Mutation | Stryker | logic modules | Whether the tests would notice a change in the code | Weekly and on demand |
+| Mutation | Stryker | `lib/`, `hooks/`, `scripts/lib/` | Whether the tests would notice a change in the code | Locally: targeted per change, full before a release PR. Not run in CI |
 
 ### Which layer?
 
@@ -176,7 +177,7 @@ The tests do not change. If a behaviour-preserving refactor needs a test edit, f
 5. `npm run build`
 6. `npm run test:e2e` (separate job; uploads the Playwright report when it fails)
 
-`.github/workflows/mutation.yml` runs Stryker weekly and on demand, and uploads the report.
+Stryker is not run on PRs or on a schedule. See principle 4 for how it is used.
 
 ## References
 

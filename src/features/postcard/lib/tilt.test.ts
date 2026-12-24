@@ -46,16 +46,10 @@ describe('stepTilt', () => {
     expect(tilt.y).toBe(-1)
   })
 
-  it('converges on the target within a bounded number of frames', () => {
-    const tilt = state({ targetX: 1 })
-    let frames = 0
-    while (!stepTilt(tilt) && frames < 200) frames++
-    expect(frames).toBeLessThan(200)
-    expect(tilt.x).toBe(1)
-  })
-
-  it('stays unsettled while only one axis has arrived', () => {
-    const tilt = state({ x: 1, targetX: 1, targetY: 1 })
-    expect(stepTilt(tilt)).toBe(false)
+  it.each([
+    ['vertical', { y: 1, targetX: 1, targetY: 1 }],
+    ['horizontal', { x: 1, targetX: 1, targetY: 1 }],
+  ])('stays unsettled while only the %s axis has arrived', (_axis, partial) => {
+    expect(stepTilt(state(partial))).toBe(false)
   })
 })

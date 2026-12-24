@@ -104,7 +104,10 @@ export type FakePerformanceObserver = {
   emit(entries: unknown[]): void
 }
 
-export function mockPerformanceObserver() {
+// Models the parts of the platform contract the site relies on: `observe()` needs a `type` or `entryTypes`, an
+// observer only hears about entries once it is observing, and entries recorded before `observe()` are replayed only
+// when asked for with `buffered: true`.
+export function mockPerformanceObserver(recorded: Record<string, unknown[]> = {}) {
   const instances: FakePerformanceObserver[] = []
 
   class FakeObserver {
@@ -115,14 +118,23 @@ export function mockPerformanceObserver() {
       this.handle = {
         entryTypes: [],
         disconnected: false,
-        emit: (entries) =>
-          this.callback({ getEntries: () => entries } as PerformanceObserverEntryList, this as unknown as PerformanceObserver),
+        emit: (entries) => {
+          if (this.handle.entryTypes.length && !this.handle.disconnected) this.deliver(entries)
+        },
       }
       instances.push(this.handle)
     }
 
-    observe(options: { type?: string; entryTypes?: string[] }) {
-      this.handle.entryTypes.push(...(options.entryTypes ?? (options.type ? [options.type] : [])))
+    private deliver(entries: unknown[]) {
+      this.callback({ getEntries: () => entries } as PerformanceObserverEntryList, this as unknown as PerformanceObserver)
+    }
+
+    observe(options: { type?: string; entryTypes?: string[]; buffered?: boolean }) {
+      const types = options.entryTypes ?? (options.type ? [options.type] : [])
+      if (!types.length) throw new TypeError("Failed to execute 'observe': either 'type' or 'entryTypes' must be given")
+      this.handle.entryTypes.push(...types)
+      const replay = options.buffered && options.type ? (recorded[options.type] ?? []) : []
+      if (replay.length) this.deliver(replay)
     }
     disconnect() {
       this.handle.disconnected = true
