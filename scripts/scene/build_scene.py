@@ -1,6 +1,6 @@
 """Perch Rock scene: flat-colour plates and a star field, class-only (no hex), for CSS-token theming.
 
-Run:  python -I scripts/scene/build_scene.py
+Run:  python -I scripts/scene/build_scene.py [--out DIR]
 Writes the server-rendered TSX plates to src/features/postcard/components/Scene/plates/
 (DesktopPlates.tsx, CompactPlates.tsx, MobilePlates.tsx), one composition each for wide, near-square and portrait
 frames, plus StarField.tsx, shared by all three. Never edit those by hand; change this script and regenerate.
@@ -11,6 +11,7 @@ Ambient motion: elements that move carry the `amb` class (paused as a set by Sce
 class; per-element duration, delay and reach travel as --dur / --delay / --reach, drawn from dedicated LCGs so adding
 one moving thing leaves the others' timings and the star positions untouched.
 """
+import argparse
 import math
 import os
 
@@ -461,19 +462,21 @@ export function %s() {
 """
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
+def main(out=OUT):
+    os.makedirs(out, exist_ok=True)
     for fn, cfg in (("DesktopPlates", DESK), ("CompactPlates", COMPACT), ("MobilePlates", MOB)):
         html, lc = build(**cfg)
         plates = html.replace("</svg><svg", "</svg>\n<svg")
         body = "\n".join("      " + line for line in plates.split("\n"))
-        path = os.path.join(OUT, f"{fn}.tsx")
+        path = os.path.join(out, f"{fn}.tsx")
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(HEADER % (fn, body))
         print(fn, len(html.encode()), "bytes; lantern centre", tuple(round(v, 1) for v in lc))
-    with open(os.path.join(OUT, "StarField.tsx"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(os.path.join(out, "StarField.tsx"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(STARS_HEADER % star_field())
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Regenerate the postcard scene plates.")
+    parser.add_argument("--out", default=OUT, help="output directory (default: the committed plates folder)")
+    main(parser.parse_args().out)

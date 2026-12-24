@@ -21,6 +21,7 @@ npm run typecheck       # tsc --noEmit, test files included
 npm test                # Vitest unit tests (jsdom), co-located *.test.ts(x)
 npm run test:watch      # Vitest in watch mode
 npm run test:coverage   # unit tests with v8 coverage (text, html, lcov in coverage/)
+npm run test:scene      # scene builder unittest: regenerated plates must match the committed ones
 python -I scripts/scene/build_scene.py   # regenerate the postcard scene plates (src/features/postcard/components/Scene/plates)
 ```
 

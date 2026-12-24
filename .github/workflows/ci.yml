@@ -27,5 +27,7 @@ jobs:
         run: npm run typecheck
       - name: Unit tests with coverage
         run: npm run test:coverage
+      - name: Scene builder tests
+        run: npm run test:scene
       - name: Build
         run: npm run build
