@@ -41,6 +41,16 @@ function paint(theme: Theme) {
 
 let fadeTimer: number | undefined
 
+// A stalled browser can reach this timer with the last painted colours still mid-fade. Removing the class then would
+// hand the rest of the change to each element's own hover and header transitions, which trail the page. So the token
+// fade is finished, and applied by the forced layout, while the class still holds those transitions at 0s.
+function endFade() {
+  const root = document.documentElement
+  root.getAnimations?.().forEach((animation) => animation.finish())
+  void root.offsetHeight
+  root.classList.remove(FADE_CLASS)
+}
+
 export function applyTheme(theme: Theme) {
   if (theme === getCurrentTheme()) return
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -50,5 +60,5 @@ export function applyTheme(theme: Theme) {
   root.classList.add(FADE_CLASS)
   paint(theme)
   window.clearTimeout(fadeTimer)
-  fadeTimer = window.setTimeout(() => root.classList.remove(FADE_CLASS), FADE_MS)
+  fadeTimer = window.setTimeout(endFade, FADE_MS)
 }

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 
 // Safari and Chromium diverge on theme-change animation (view transitions, `@property` interpolation), and the
@@ -11,6 +11,62 @@ async function openHydratedInLight(page: Page) {
   const toggle = page.getByRole('button', { name: 'Switch to dark theme' })
   await expect(toggle).toBeVisible()
   return toggle
+}
+
+type Colours = Record<'bodyText' | 'h1' | 'h2' | 'link' | 'bodyBackground' | 'headerBackground', number[]>
+
+declare global {
+  interface Window {
+    readThemeColours: () => Colours
+  }
+}
+
+// Installs window.readThemeColours, which reads the colours the page is painting right now. WebKit serialises
+// lab()/oklch() computed colours differently from Chromium, so they are compared as the pixels a canvas paints. An
+// unparseable colour leaves the previous fill, so each read starts from a clear canvas.
+async function installColourProbe(page: Page, toggle: Locator) {
+  const handles = {
+    button: await toggle.elementHandle(),
+    h1: await page.getByRole('heading', { level: 1 }).elementHandle(),
+    h2: await page.locator('#about').getByRole('heading', { level: 2 }).elementHandle(),
+    link: await page.getByRole('main').getByRole('link', { name: 'Say hello' }).first().elementHandle(),
+    header: await page.getByRole('banner').elementHandle(),
+  }
+  await page.evaluate(
+    (elements) => {
+      const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      const toRgba = (css: string) => {
+        context.clearRect(0, 0, 1, 1)
+        context.fillStyle = css
+        context.fillRect(0, 0, 1, 1)
+        return Array.from(context.getImageData(0, 0, 1, 1).data)
+      }
+      window.readThemeColours = () => ({
+        bodyText: toRgba(getComputedStyle(document.body).color),
+        h1: toRgba(getComputedStyle(elements.h1 as Element).color),
+        h2: toRgba(getComputedStyle(elements.h2 as Element).color),
+        link: toRgba(getComputedStyle(elements.link as Element).color),
+        bodyBackground: toRgba(getComputedStyle(document.body).backgroundColor),
+        headerBackground: toRgba(getComputedStyle(elements.header as Element).backgroundColor),
+      })
+    },
+    handles as {
+      [name in keyof typeof handles]: NonNullable<(typeof handles)[name]>
+    },
+  )
+}
+
+const channelsDiffer = (a: number[], b: number[]) => a.some((channel, index) => Math.abs(channel - b[index]) > 2)
+
+function outOfStep(colours: Colours) {
+  return [
+    ['h1', colours.bodyText, colours.h1],
+    ['section h2', colours.bodyText, colours.h2],
+    ['Say hello link', colours.bodyText, colours.link],
+    ['header background', colours.bodyBackground, colours.headerBackground],
+  ]
+    .filter(([, expected, actual]) => channelsDiffer(expected as number[], actual as number[]))
+    .map(([name, expected, actual]) => `${name}: body ${expected}, element ${actual}`)
 }
 
 test.describe('theme toggle icons', { tag: '@desktop' }, () => {
@@ -58,74 +114,121 @@ test.describe('theme change in WebKit', { tag: '@webkit' }, () => {
     expect(reachedDusk!).toBeGreaterThanOrEqual(1200)
   })
 
-  test('text and header colours move in step with the page on every frame of the change', async ({ page }) => {
-    const toggle = await openHydratedInLight(page)
-    const handles = {
-      button: await toggle.elementHandle(),
-      h1: await page.getByRole('heading', { level: 1 }).elementHandle(),
-      h2: await page.locator('#about').getByRole('heading', { level: 2 }).elementHandle(),
-      link: await page.getByRole('main').getByRole('link', { name: 'Say hello' }).first().elementHandle(),
-      header: await page.getByRole('banner').elementHandle(),
-    }
+  // The fade is a set of CSS transitions on <html>. Pausing them and setting currentTime puts the page at an exact
+  // moment of the fade, so these two tests read colours at chosen moments instead of sampling frames the machine may
+  // never paint. Everything runs in one task, so no timer or frame can move the fade underneath the reads.
+  const fadeMoments = [0, 100, 200, 450, 500, 700, 899, 900]
 
-    const frames = await page.evaluate(
-      (elements) =>
-        new Promise<{ t: number; colours: Record<string, number[]> }[]>((resolve) => {
-          // WebKit serialises lab()/oklch() computed colours differently from Chromium, so compare the pixels a canvas
-          // paints. An unparseable colour leaves the previous fill, so each read starts from a clear, distinct canvas.
-          const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
-          const toRgba = (css: string) => {
-            context.clearRect(0, 0, 1, 1)
-            context.fillStyle = css
-            context.fillRect(0, 0, 1, 1)
-            return Array.from(context.getImageData(0, 0, 1, 1).data)
-          }
-          const read = () => ({
-            bodyText: toRgba(getComputedStyle(document.body).color),
-            h1: toRgba(getComputedStyle(elements.h1).color),
-            h2: toRgba(getComputedStyle(elements.h2).color),
-            link: toRgba(getComputedStyle(elements.link).color),
-            bodyBackground: toRgba(getComputedStyle(document.body).backgroundColor),
-            headerBackground: toRgba(getComputedStyle(elements.header).backgroundColor),
-          })
-          const frames = [{ t: 0, colours: read() }]
-          const start = performance.now()
-          ;(elements.button as HTMLButtonElement).click()
-          const sample = () => {
-            const t = performance.now() - start
-            frames.push({ t, colours: read() })
-            if (t < 1800) requestAnimationFrame(sample)
-            else resolve(frames)
-          }
-          requestAnimationFrame(sample)
+  async function coloursAtMoments(page: Page, toggle: Locator) {
+    await installColourProbe(page, toggle)
+    return toggle.evaluate((button, moments) => {
+      ;(button as HTMLButtonElement).click()
+      const pageFade = document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect && animation.effect.target === document.documentElement,
+        )
+      pageFade.forEach((animation) => animation.pause())
+      return {
+        fades: pageFade.length,
+        readings: moments.map((moment) => {
+          pageFade.forEach((animation) => (animation.currentTime = moment))
+          return { moment, colours: window.readThemeColours() }
         }),
-      handles as { [name in keyof typeof handles]: NonNullable<(typeof handles)[name]> },
+      }
+    }, fadeMoments)
+  }
+
+  test('text and header colours match the page at every moment of the change', async ({ page }) => {
+    const toggle = await openHydratedInLight(page)
+    const { fades, readings } = await coloursAtMoments(page, toggle)
+
+    expect(fades, 'transitions the page fade is made of').toBeGreaterThan(0)
+    const first = readings[0].colours.bodyBackground
+    const last = readings[readings.length - 1].colours.bodyBackground
+    expect(channelsDiffer(first, last), 'the page background changed between light and dark').toBe(true)
+    const midway = readings
+      .filter(({ moment }) => moment === 200 || moment === 450)
+      .map(({ colours }) => colours.bodyBackground)
+    expect(
+      midway.every((background) => channelsDiffer(background, first) && channelsDiffer(background, last)),
+      'at 200ms and 450ms the page is between its old and new background',
+    ).toBe(true)
+    expect(readings.flatMap(({ moment, colours }) => outOfStep(colours).map((line) => `${moment}ms ${line}`))).toEqual(
+      [],
+    )
+  })
+
+  test('the page fades over 900ms on the sunset curve, not 90% done before 500ms', async ({ page }) => {
+    const toggle = await openHydratedInLight(page)
+    const { readings } = await coloursAtMoments(page, toggle)
+
+    // cubic-bezier(.4,0,.3,1) is 15% of the way at 200ms and 90% at about 604ms, which is worked out by hand from
+    // the curve. The earlier 450ms ease-out was complete by 450ms.
+    const at = (moment: number) => readings.find((reading) => reading.moment === moment)!.colours.bodyBackground
+    const first = at(0)
+    const distance = (colour: number[]) =>
+      colour.reduce((sum, channel, index) => sum + Math.abs(channel - first[index]), 0)
+    const progress = (moment: number) => distance(at(moment)) / distance(at(900))
+
+    expect(progress(200), 'share of the fade done at 200ms').toBeLessThan(0.4)
+    expect(progress(500), 'share of the fade done at 500ms').toBeLessThan(0.9)
+    expect(progress(700), 'share of the fade done at 700ms').toBeGreaterThanOrEqual(0.9)
+  })
+
+  test('nothing trails behind the page when the browser stalls past the end of the change', async ({ page }) => {
+    const toggle = await openHydratedInLight(page)
+    await installColourProbe(page, toggle)
+
+    // Two frames into the fade the main thread is blocked until after the 1050ms the page allows for it, so no frame
+    // paints in between. That is the stall seen on slow runners, made to happen on every machine. Nothing reads a
+    // colour during the stall, because a read would force the style update the stall is meant to skip.
+    const { light, frames } = await toggle.evaluate(
+      (button) =>
+        new Promise<{
+          light: Colours
+          frames: { at: number; colours: Colours }[]
+        }>((resolve) => {
+          const light = window.readThemeColours()
+          const start = performance.now()
+          ;(button as HTMLButtonElement).click()
+          const frames: { at: number; colours: Colours }[] = []
+          const sample = () => {
+            const at = performance.now() - start
+            frames.push({ at, colours: window.readThemeColours() })
+            if (at < 3200) requestAnimationFrame(sample)
+            else resolve({ light, frames })
+          }
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              while (performance.now() - start < 1300) {
+                // blocking on purpose
+              }
+              requestAnimationFrame(sample)
+            }),
+          )
+        }),
     )
 
-    const differs = (a: number[], b: number[]) => a.some((channel, index) => Math.abs(channel - b[index]) > 2)
-    const mismatches = frames.flatMap(({ t, colours }) =>
-      [
-        ['h1', colours.bodyText, colours.h1],
-        ['section h2', colours.bodyText, colours.h2],
-        ['Say hello link', colours.bodyText, colours.link],
-        ['header background', colours.bodyBackground, colours.headerBackground],
-      ]
-        .filter(([, expected, actual]) => differs(expected as number[], actual as number[]))
-        .map(([name, expected, actual]) => `${name} at ${Math.round(t)}ms: body ${expected}, element ${actual}`),
-    )
-    const first = frames[0].colours.bodyBackground
-    const last = frames[frames.length - 1].colours.bodyBackground
-    const inBetween = frames.filter(({ colours }) => differs(colours.bodyBackground, first) && differs(colours.bodyBackground, last))
+    expect(frames.length, 'frames sampled after the stall').toBeGreaterThan(5)
+    expect(
+      frames.flatMap(({ at, colours }) => outOfStep(colours).map((line) => `${Math.round(at)}ms ${line}`)),
+    ).toEqual([])
+    expect(
+      channelsDiffer(frames[frames.length - 1].colours.bodyBackground, light.bodyBackground),
+      'the page ended on the dark background',
+    ).toBe(true)
+  })
 
-    // The page follows the sunset's cubic-bezier(.4,0,.3,1) over 900ms: 15% at 200ms, 71% at 450ms and 90% at about
-    // 604ms. The earlier 450ms ease-out was past 90% before 450ms, so 500ms separates the two with margin.
-    const distance = (colour: number[]) => colour.reduce((sum, channel, index) => sum + Math.abs(channel - first[index]), 0)
-    const reachedNinetyPercent = frames.find(({ colours }) => distance(colours.bodyBackground) >= 0.9 * distance(last))
+  test('after the change the header fades by itself again', async ({ page }) => {
+    const toggle = await openHydratedInLight(page)
+    await toggle.click()
+    await expect(page.locator('html')).not.toHaveClass(/theme-fade/)
 
-    expect(differs(first, last), 'the page background changed between light and dark').toBe(true)
-    expect.soft(reachedNinetyPercent?.t, 'ms at which the page background was 90% of the way').toBeGreaterThanOrEqual(500)
-    expect.soft(inBetween.length, 'frames between the old and new page background').toBeGreaterThan(0)
-    expect.soft(mismatches, 'elements out of step with the body').toEqual([])
+    const header = page.getByRole('banner')
+    const headerFade = await header.evaluate((element) => parseFloat(getComputedStyle(element).transitionDuration))
+    expect(headerFade, 'header transition duration in seconds').toBeGreaterThan(0)
   })
 
   test('toggling back mid-fade ends on the original colours and sunrise, with the fade class gone', async ({ page }) => {
