@@ -85,6 +85,8 @@ Exports:     named; default only where Next requires (page, layout, route files)
 
 ## Testing
 
+This repository uses the `spec-driven-testing` skill, from the `spec-driven-testing` plugin in the owner's private `r-whalen` marketplace. Load it before writing, reviewing or changing tests, and before fixing a bug. If it isn't installed: `claude plugin marketplace add R-Whalen/claude-marketplace`, then `claude plugin install spec-driven-testing@r-whalen`.
+
 `docs/testing.md` is the testing standard: the principles, the industry sources behind them, the layer guide, recipes and the review checklist. Read it before writing or reviewing tests. The rules that apply to every change:
 
 - **Quality over coverage.** One sharp test per behaviour that could regress, at the cheapest layer that proves it: `lib/` unit test, then component test, then Playwright. Never write a test only to raise coverage. The thresholds in `vitest.config.mts` are a regression floor, not a target.
@@ -100,7 +102,7 @@ The agent or person who writes production code doesn't write its tests.
 
 - The **test oracle** writes `*.test.*`, `e2e/**` and `src/test/**` from the ticket's acceptance criteria and the public interface, before reading the implementation. It never edits production code. It asks for a seam (logic moved into `lib/`, a dependency passed in) when it needs one.
 - The **implementer** writes production code until the oracle's tests pass. It never edits or deletes a test to make it pass, and raises any disagreement with the product owner.
-- In multi-agent work, dispatch the `test-oracle` agent (`.claude/agents/test-oracle.md`, which loads the `testing-oracle` skill) for each ticket's tests, separately from the implementer.
+- In multi-agent work, dispatch the `spec-driven-testing:test-oracle` agent for each ticket's tests, separately from the implementer.
 - In solo work, play both roles in sequence: tests from the spec first, then the code.
 
 ## Versioning and release rules
@@ -115,4 +117,4 @@ Version lives in `package.json` (SemVer). Tags are `v<version>`.
 
 ## Bulk work
 
-Use the `orchestrating-ticket-releases` skill. Integration branch `release/<x.y.z>` cut from `master`; one branch and PR per ticket; PR descriptions follow `.github/pull_request_template.md`. For each ticket, dispatch the `test-oracle` agent separately from the implementer (see Testing), and record in the PR who wrote the tests. The owner merges everything. Ticket and audit planning files stay uncommitted unless told otherwise. Stage explicit paths, never `git add -A`.
+Use the `orchestrating-ticket-releases` skill. Integration branch `release/<x.y.z>` cut from `master`; one branch and PR per ticket; PR descriptions follow `.github/pull_request_template.md`. For each ticket, dispatch the `spec-driven-testing:test-oracle` agent separately from the implementer (see Testing), and record in the PR who wrote the tests. The owner merges everything. Ticket and audit planning files stay uncommitted unless told otherwise. Stage explicit paths, never `git add -A`.
