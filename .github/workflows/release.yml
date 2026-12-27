@@ -1,37 +1,21 @@
 name: Release
 
-# Runs when a release is merged to master (the branch Vercel deploys to production).
-# Creates tag v<package.json version> and a GitHub Release using release-notes/v<version>.md.
+# Runs when a release is merged to master (the branch Vercel deploys to production). R-Whalen/github-workflows
+# creates tag v<package.json version> and a GitHub Release from release-notes/v<version>.md.
 on:
   push:
     branches: [master]
-
-concurrency:
-  group: release
-  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - name: Validate release metadata
-        id: meta
-        run: node scripts/validate-release.mjs | tee -a "$GITHUB_OUTPUT"
-      - name: Create tag and GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.meta.outputs.tag }}
-        run: |
-          gh release create "$TAG" \
-            --target "$GITHUB_SHA" \
-            --title "$TAG" \
-            --notes-file "release-notes/$TAG.md"
+    uses: R-Whalen/github-workflows/.github/workflows/publish-release.yml@v1
+    with:
+      exempt-paths: |
+        ^release-notes/
+        ^\.github/
+        ^tickets/
+        ^scripts/
+        \.md$

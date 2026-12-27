@@ -4,6 +4,26 @@ This is how tests are written, reviewed and run in this repository. Every rule b
 
 The owner's brief, which the rules serve: **decent coverage, but quality first. Do more with less, weigh each test's worth against its runtime, and run all of it in CI.**
 
+## Testing profile
+
+What the `spec-driven-testing` plugin needs to know about this repository. Where this file and the plugin differ, this file wins.
+
+| Purpose | Command |
+|---|---|
+| Unit and component tests | `npm test` |
+| Coverage, fails below the floor | `npm run test:coverage` |
+| Scene plates | `npm run test:scene` |
+| End to end, on a production build | `npm run test:e2e` |
+| Mutation, one file | `npm run test:mutation -- --mutate src/features/postcard/lib/tilt.ts` |
+| Mutation, full | `npm run test:mutation` |
+
+- **Mutation tool:** Stryker, limited to `lib/` and `hooks/`. Scope, exclusions and the floor are in `stryker.config.mjs`. The floor is for full runs: one file can fall below it when its only survivors are equivalent, so judge a single-file run by its survivors. Mutate components and Playwright flows by hand.
+- **Files the oracle owns:** `*.test.ts`, `*.test.tsx`, `*.test.mjs`, `e2e/**`, `src/test/**` and `scripts/scene/test_*.py`. It edits `vitest.config.mts` and `playwright.config.ts` only when the brief asks.
+- **Shared fakes:** `src/test/browser-mocks.ts`.
+- **Layers:** see [Layers in this repo](#layers-in-this-repo).
+- **What gets its own test:** a file with behaviour or a contract, such as logic, interaction, ARIA state, a data attribute the CSS reads, a link built from config, or copy the ticket specifies. A component with no contract of its own is covered through its parent.
+- **When a coverage floor fails** because of a file with no behaviour or contract, the oracle reports it as deliberately untested with two options: exclude it in `vitest.config.mts` with a comment saying where it is covered, or have the product owner accept the lower figure.
+
 ## Principles
 
 ### 1. Buy the most confidence per second of runtime
@@ -39,7 +59,7 @@ In this repo:
 A test that cannot fail adds runtime and false confidence. Mutation testing measures this directly: it makes small changes to the code (a flipped comparison, a removed call) and checks that some test fails. Google runs diff-based mutation testing in code review, and engineers rated its findings useful 80% of the time [10]. Coverage cannot do this: it records that a line ran, not that anything checked the result [3].
 
 In this repo:
-- For `lib/`, `hooks/` and `scripts/lib/`, run Stryker on the files you changed: `npm run test:mutation -- --mutate <file>` (several files: repeat the flag or comma-separate). It is incremental, so only mutants affected by a change are rerun. Record the score of the changed files in the PR. A survivor means a missing test, an equivalent mutant (no observable difference, say so in the PR) or dead code, and each is worth a look.
+- For `lib/` and `hooks/`, run Stryker on the files you changed: `npm run test:mutation -- --mutate <file>` (several files: repeat the flag or comma-separate). It is incremental, so only mutants affected by a change are rerun. Record the score of the changed files in the PR. A survivor means a missing test, an equivalent mutant (no observable difference, say so in the PR) or dead code, and each is worth a look.
 - For components and Playwright specs, which Stryker does not mutate, break the code once by hand, watch the test go red, then restore it. Record what you broke in the PR.
 - Before a release PR in which logic changed, run the full `npm run test:mutation`. `thresholds.break` in `stryker.config.mjs` makes it fail loudly below the floor. Stryker is not run in CI, by design: a full run takes minutes, one PR rarely changes more than a few modules, and the oracle already runs it on every logic change.
 
@@ -93,7 +113,7 @@ In this repo there are two roles. On a solo change the same session can play bot
 | May not | Edit or delete a test to make it pass | Change production code (except to add a seam it needs, agreed with the implementer) |
 | When they disagree | Raises it with the product owner | Raises it with the product owner |
 
-In multi-agent work the oracle is a separate subagent (`test-oracle`, which uses the `testing-oracle` skill), dispatched before or alongside the implementer. See [Workflow](#workflow).
+In multi-agent work the oracle is a separate subagent (`spec-driven-testing:test-oracle`, from the `spec-driven-testing` plugin), dispatched before or alongside the implementer. See [Workflow](#workflow).
 
 ### 10. If it matters, test it, and test every bug fix first
 
@@ -104,12 +124,12 @@ Google's "Beyoncé Rule": if you liked it, you should have put a test on it [2].
 | Layer | Tool | Where | What it proves | Runs |
 |---|---|---|---|---|
 | Static | ESLint (flat config), `tsc --noEmit` | whole repo | Layering rules, hooks rules, types | Every PR |
-| Unit | Vitest (Node for DOM-free files, otherwise jsdom) | `src/**/lib/*.test.ts`, `scripts/**/*.test.mjs` | Pure logic: phrases, formatting, maths, validators | Every PR |
+| Unit | Vitest (Node for DOM-free files, otherwise jsdom) | `src/**/lib/*.test.ts` | Pure logic: phrases, formatting, maths | Every PR |
 | Component | Vitest + Testing Library + user-event | `src/**/*.test.tsx` | Interaction, ARIA state, focus, the data attributes the CSS reads | Every PR |
-| Tooling | Vitest, Python `unittest` | `scripts/lib/*.test.mjs`, `scripts/scene/test_build_scene.py` | The release validator's rules; generated scene plates match the builder | Every PR |
+| Tooling | Python `unittest` | `scripts/scene/test_build_scene.py` | Generated scene plates match the builder | Every PR |
 | End to end | Playwright | `e2e/*.spec.ts` | Real browser on a production build: theme without flash, menu popover, card flip and focus, header lighting, routes, headers, phone viewports | Every PR |
 | Accessibility | axe-core in Playwright | `e2e/` | WCAG 2.2 A/AA rules that automation can check, in both themes | Every PR |
-| Mutation | Stryker | `lib/`, `hooks/`, `scripts/lib/` | Whether the tests would notice a change in the code | Locally: targeted per change, full before a release PR. Not run in CI |
+| Mutation | Stryker | `lib/`, `hooks/` | Whether the tests would notice a change in the code | Locally: targeted per change, full before a release PR. Not run in CI |
 
 ### Which layer?
 

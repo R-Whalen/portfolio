@@ -5,7 +5,6 @@ import react from '@vitejs/plugin-react'
 // Anything not listed here defaults to jsdom, which is slower but never wrong; a listed file that reaches for
 // `document` fails loudly. Add a new pure test to the list when it has no DOM dependency.
 const NODE_TESTS = [
-  'scripts/**/*.test.mjs',
   'src/app/{robots,sitemap}.test.ts',
   'src/features/postcard/lib/!(parallax).test.ts',
   'src/features/profile/lib/*.test.ts',
@@ -31,7 +30,7 @@ export default defineConfig({
           name: 'dom',
           environment: 'jsdom',
           setupFiles: ['src/test/setup.ts'],
-          include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.{mjs,ts}'],
+          include: ['src/**/*.test.{ts,tsx}'],
           exclude: [...NODE_TESTS, 'e2e/**', 'node_modules/**', '.next/**', 'design/**'],
         },
       },

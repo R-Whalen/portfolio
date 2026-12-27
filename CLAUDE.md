@@ -24,7 +24,7 @@ npm run test:coverage   # unit tests with v8 coverage (text, html, lcov in cover
 npm run test:scene      # scene builder unittest: regenerated plates must match the committed ones
 npm run test:e2e        # Playwright on a production build at port 3100 (builds first; first run: npx playwright install chromium webkit)
 npm run test:e2e:ui     # Playwright UI mode
-npm run test:mutation   # Stryker over lib/, hooks/, scripts/lib (minutes; add -- --mutate <file> to target)
+npm run test:mutation   # Stryker over lib/, hooks/ (minutes; add -- --mutate <file> to target)
 python -I scripts/scene/build_scene.py   # regenerate the postcard scene plates (src/features/postcard/components/Scene/plates)
 ```
 
@@ -59,7 +59,7 @@ src/
 docs/testing.md        Testing standard (principles, sources, recipes, checklist)
 public/                Static assets
 release-notes/         One file per version
-scripts/               validate-release.mjs (rules in lib/release.mjs), scene builder, test runners
+scripts/               Scene builder and its test runner
 design/                Untracked, gitignored proof-of-concepts. Never stage.
 ```
 
@@ -85,6 +85,8 @@ Exports:     named; default only where Next requires (page, layout, route files)
 
 ## Testing
 
+This repository uses the `spec-driven-testing` skill, from the `spec-driven-testing` plugin in the owner's private `r-whalen` marketplace. Load it before writing, reviewing or changing tests, and before fixing a bug. If it isn't installed: `claude plugin marketplace add R-Whalen/claude-marketplace`, then `claude plugin install spec-driven-testing@r-whalen`.
+
 `docs/testing.md` is the testing standard: the principles, the industry sources behind them, the layer guide, recipes and the review checklist. Read it before writing or reviewing tests. The rules that apply to every change:
 
 - **Quality over coverage.** One sharp test per behaviour that could regress, at the cheapest layer that proves it: `lib/` unit test, then component test, then Playwright. Never write a test only to raise coverage. The thresholds in `vitest.config.mts` are a regression floor, not a target.
@@ -100,7 +102,7 @@ The agent or person who writes production code doesn't write its tests.
 
 - The **test oracle** writes `*.test.*`, `e2e/**` and `src/test/**` from the ticket's acceptance criteria and the public interface, before reading the implementation. It never edits production code. It asks for a seam (logic moved into `lib/`, a dependency passed in) when it needs one.
 - The **implementer** writes production code until the oracle's tests pass. It never edits or deletes a test to make it pass, and raises any disagreement with the product owner.
-- In multi-agent work, dispatch the `test-oracle` agent (`.claude/agents/test-oracle.md`, which loads the `testing-oracle` skill) for each ticket's tests, separately from the implementer.
+- In multi-agent work, dispatch the `spec-driven-testing:test-oracle` agent for each ticket's tests, separately from the implementer.
 - In solo work, play both roles in sequence: tests from the spec first, then the code.
 
 ## Versioning and release rules
@@ -108,11 +110,11 @@ The agent or person who writes production code doesn't write its tests.
 Version lives in `package.json` (SemVer). Tags are `v<version>`.
 
 - Bug fix → PATCH, new feature → MINOR, breaking change → MAJOR.
+- Use the `versioned-releases` skill (`r-whalen` marketplace) to choose the bump and write the note.
 - When the version changes (and `package-lock.json` to match: `npm install --package-lock-only`), add `release-notes/v<version>.md` with the heading `# Release v<version>` and the sections Summary, Added, Changed, Fixed, Impact.
-- Ticket PRs into a `release/*` branch share that release's version; only the release → `master` PR must bump the version over `master`.
-- Run `node scripts/validate-release.mjs` (add `--base origin/master` to check the bump) before finishing.
-- `.github/workflows/release-validate.yml` validates PRs into `master` and `release/**` and runs `npm audit --omit=dev --audit-level=high`. `release.yml` tags and creates the GitHub Release on push to `master`. Never create tags or Releases by hand. Never use `npm audit fix --force`.
+- Ticket PRs into a `release/*` or `hotfix/*` branch share that release's version; only the PR from that branch into `master` must bump the version over `master`.
+- The release rules live in the shared `R-Whalen/github-workflows` repository, pinned to `@v1`, and run in CI only. `.github/workflows/release-validate.yml` checks PRs into `master`, `release/**` and `hotfix/**`, and runs `npm audit --omit=dev --audit-level=high`. `release.yml` tags and creates the GitHub Release on push to `master`. Never create tags or Releases by hand. Never use `npm audit fix --force`.
 
 ## Bulk work
 
-Use the `orchestrating-ticket-releases` skill. Integration branch `release/<x.y.z>` cut from `master`; one branch and PR per ticket; PR descriptions follow `.github/pull_request_template.md`. For each ticket, dispatch the `test-oracle` agent separately from the implementer (see Testing), and record in the PR who wrote the tests. The owner merges everything. Ticket and audit planning files stay uncommitted unless told otherwise. Stage explicit paths, never `git add -A`.
+Use the `orchestrating-ticket-releases` skill. Integration branch `release/<x.y.z>` cut from `master`; one branch and PR per ticket; PR descriptions follow `.github/pull_request_template.md`. For each ticket, dispatch the `spec-driven-testing:test-oracle` agent separately from the implementer (see Testing), and record in the PR who wrote the tests. The owner merges everything. Ticket and audit planning files stay uncommitted unless told otherwise. Stage explicit paths, never `git add -A`.
