@@ -17,7 +17,7 @@ What the `spec-driven-testing` plugin needs to know about this repository. Where
 | Mutation, one file | `npm run test:mutation -- --mutate src/features/postcard/lib/tilt.ts` |
 | Mutation, full | `npm run test:mutation` |
 
-- **Mutation tool:** Stryker, limited to `lib/`, `hooks/` and `scripts/lib/`. Scope, exclusions and the floor are in `stryker.config.mjs`. The floor is for full runs: one file can fall below it when its only survivors are equivalent, so judge a single-file run by its survivors. Mutate components and Playwright flows by hand.
+- **Mutation tool:** Stryker, limited to `lib/` and `hooks/`. Scope, exclusions and the floor are in `stryker.config.mjs`. The floor is for full runs: one file can fall below it when its only survivors are equivalent, so judge a single-file run by its survivors. Mutate components and Playwright flows by hand.
 - **Files the oracle owns:** `*.test.ts`, `*.test.tsx`, `*.test.mjs`, `e2e/**`, `src/test/**` and `scripts/scene/test_*.py`. It edits `vitest.config.mts` and `playwright.config.ts` only when the brief asks.
 - **Shared fakes:** `src/test/browser-mocks.ts`.
 - **Layers:** see [Layers in this repo](#layers-in-this-repo).
@@ -59,7 +59,7 @@ In this repo:
 A test that cannot fail adds runtime and false confidence. Mutation testing measures this directly: it makes small changes to the code (a flipped comparison, a removed call) and checks that some test fails. Google runs diff-based mutation testing in code review, and engineers rated its findings useful 80% of the time [10]. Coverage cannot do this: it records that a line ran, not that anything checked the result [3].
 
 In this repo:
-- For `lib/`, `hooks/` and `scripts/lib/`, run Stryker on the files you changed: `npm run test:mutation -- --mutate <file>` (several files: repeat the flag or comma-separate). It is incremental, so only mutants affected by a change are rerun. Record the score of the changed files in the PR. A survivor means a missing test, an equivalent mutant (no observable difference, say so in the PR) or dead code, and each is worth a look.
+- For `lib/` and `hooks/`, run Stryker on the files you changed: `npm run test:mutation -- --mutate <file>` (several files: repeat the flag or comma-separate). It is incremental, so only mutants affected by a change are rerun. Record the score of the changed files in the PR. A survivor means a missing test, an equivalent mutant (no observable difference, say so in the PR) or dead code, and each is worth a look.
 - For components and Playwright specs, which Stryker does not mutate, break the code once by hand, watch the test go red, then restore it. Record what you broke in the PR.
 - Before a release PR in which logic changed, run the full `npm run test:mutation`. `thresholds.break` in `stryker.config.mjs` makes it fail loudly below the floor. Stryker is not run in CI, by design: a full run takes minutes, one PR rarely changes more than a few modules, and the oracle already runs it on every logic change.
 
@@ -124,12 +124,12 @@ Google's "Beyoncé Rule": if you liked it, you should have put a test on it [2].
 | Layer | Tool | Where | What it proves | Runs |
 |---|---|---|---|---|
 | Static | ESLint (flat config), `tsc --noEmit` | whole repo | Layering rules, hooks rules, types | Every PR |
-| Unit | Vitest (Node for DOM-free files, otherwise jsdom) | `src/**/lib/*.test.ts`, `scripts/**/*.test.mjs` | Pure logic: phrases, formatting, maths, validators | Every PR |
+| Unit | Vitest (Node for DOM-free files, otherwise jsdom) | `src/**/lib/*.test.ts` | Pure logic: phrases, formatting, maths | Every PR |
 | Component | Vitest + Testing Library + user-event | `src/**/*.test.tsx` | Interaction, ARIA state, focus, the data attributes the CSS reads | Every PR |
-| Tooling | Vitest, Python `unittest` | `scripts/lib/*.test.mjs`, `scripts/scene/test_build_scene.py` | The release validator's rules; generated scene plates match the builder | Every PR |
+| Tooling | Python `unittest` | `scripts/scene/test_build_scene.py` | Generated scene plates match the builder | Every PR |
 | End to end | Playwright | `e2e/*.spec.ts` | Real browser on a production build: theme without flash, menu popover, card flip and focus, header lighting, routes, headers, phone viewports | Every PR |
 | Accessibility | axe-core in Playwright | `e2e/` | WCAG 2.2 A/AA rules that automation can check, in both themes | Every PR |
-| Mutation | Stryker | `lib/`, `hooks/`, `scripts/lib/` | Whether the tests would notice a change in the code | Locally: targeted per change, full before a release PR. Not run in CI |
+| Mutation | Stryker | `lib/`, `hooks/` | Whether the tests would notice a change in the code | Locally: targeted per change, full before a release PR. Not run in CI |
 
 ### Which layer?
 

@@ -24,7 +24,7 @@ npm run test:coverage   # unit tests with v8 coverage (text, html, lcov in cover
 npm run test:scene      # scene builder unittest: regenerated plates must match the committed ones
 npm run test:e2e        # Playwright on a production build at port 3100 (builds first; first run: npx playwright install chromium webkit)
 npm run test:e2e:ui     # Playwright UI mode
-npm run test:mutation   # Stryker over lib/, hooks/, scripts/lib (minutes; add -- --mutate <file> to target)
+npm run test:mutation   # Stryker over lib/, hooks/ (minutes; add -- --mutate <file> to target)
 python -I scripts/scene/build_scene.py   # regenerate the postcard scene plates (src/features/postcard/components/Scene/plates)
 ```
 
@@ -59,7 +59,7 @@ src/
 docs/testing.md        Testing standard (principles, sources, recipes, checklist)
 public/                Static assets
 release-notes/         One file per version
-scripts/               validate-release.mjs (rules in lib/release.mjs), scene builder, test runners
+scripts/               Scene builder and its test runner
 design/                Untracked, gitignored proof-of-concepts. Never stage.
 ```
 
@@ -110,10 +110,10 @@ The agent or person who writes production code doesn't write its tests.
 Version lives in `package.json` (SemVer). Tags are `v<version>`.
 
 - Bug fix → PATCH, new feature → MINOR, breaking change → MAJOR.
+- Use the `versioned-releases` skill (`r-whalen` marketplace) to choose the bump and write the note.
 - When the version changes (and `package-lock.json` to match: `npm install --package-lock-only`), add `release-notes/v<version>.md` with the heading `# Release v<version>` and the sections Summary, Added, Changed, Fixed, Impact.
-- Ticket PRs into a `release/*` branch share that release's version; only the release → `master` PR must bump the version over `master`.
-- Run `node scripts/validate-release.mjs` (add `--base origin/master` to check the bump) before finishing.
-- `.github/workflows/release-validate.yml` validates PRs into `master` and `release/**` and runs `npm audit --omit=dev --audit-level=high`. `release.yml` tags and creates the GitHub Release on push to `master`. Never create tags or Releases by hand. Never use `npm audit fix --force`.
+- Ticket PRs into a `release/*` or `hotfix/*` branch share that release's version; only the PR from that branch into `master` must bump the version over `master`.
+- The release rules live in the shared `R-Whalen/github-workflows` repository, pinned to `@v1`, and run in CI only. `.github/workflows/release-validate.yml` checks PRs into `master`, `release/**` and `hotfix/**`, and runs `npm audit --omit=dev --audit-level=high`. `release.yml` tags and creates the GitHub Release on push to `master`. Never create tags or Releases by hand. Never use `npm audit fix --force`.
 
 ## Bulk work
 

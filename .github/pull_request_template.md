@@ -20,7 +20,7 @@
 
 ### Verification
 - `npm run lint` ✅ · `npm run typecheck` ✅ · `npm run test:coverage` ✅ · `npm run build` ✅ (paste the route summary if routes changed)
-- `node scripts/validate-release.mjs` ✅
+- `validate / validate` check (version and release note) ✅
 - Manual checks (only what a browser test can't judge):
 
 ### Release

@@ -1,31 +1,31 @@
 name: Validate release
 
-# Checks version and release notes on pull requests. A bump over master is only
-# required on PRs into master (release/* branches share one version across many PRs).
+# The rules live in R-Whalen/github-workflows. A bump over master is only required on PRs into master
+# (release/* and hotfix/* branches share one version across many PRs).
 on:
   pull_request:
-    branches: [master, 'release/**']
+    branches: [master, 'release/**', 'hotfix/**']
 
 permissions:
   contents: read
 
 jobs:
   validate:
+    uses: R-Whalen/github-workflows/.github/workflows/validate-release.yml@v1
+    with:
+      exempt-paths: |
+        ^release-notes/
+        ^\.github/
+        ^tickets/
+        ^scripts/
+        \.md$
+
+  audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
       - name: Audit runtime dependencies
         run: npm audit --omit=dev --audit-level=high
-      - name: Validate release metadata
-        if: github.base_ref != 'master'
-        run: node scripts/validate-release.mjs
-      - name: Validate release metadata and version bump
-        if: github.base_ref == 'master'
-        run: node scripts/validate-release.mjs --base origin/master
