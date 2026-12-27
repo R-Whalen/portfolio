@@ -17,6 +17,8 @@ export const test = base.extend<{ consoleErrors: string[] }>({
         if (VERCEL_URL.test(url) || VERCEL_URL.test(message.text())) return
         // The browser logs the 404 document itself as a failed load; that is the point of the 404 tests.
         if (url.endsWith(MISSING_PATH) && /status of 404/.test(message.text())) return
+        // WebKit logs this for any report-only policy without a report-to directive. The site sends no reports by design.
+        if (/delivered in report-only mode, but does not specify a 'report-to'/.test(message.text())) return
         errors.push(`${message.text()} (${url})`)
       })
       await use(errors)

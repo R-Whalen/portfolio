@@ -1,7 +1,10 @@
 @use 'index' as *;
 
+// Both icons share one grid cell and crossfade, so exactly one is visible at rest. Only opacity, rotate and scale
+// transition: the colour comes from the tokens through currentColor and must follow the theme fade, not trail it.
 .toggle {
-  @include flex-center;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -9,22 +12,42 @@
   background: none;
   color: $color-text-muted;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 
-  &:hover {
-    color: $color-accent-text;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale $duration-fast $ease-out;
+  }
+
+  &:active {
+    scale: 0.92;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: $color-accent-text;
+    }
   }
 }
 
 // Show the icon for the action ahead: sun in dark ("go light"), moon in light ("go dark").
 .sun,
 .moon {
-  display: none;
+  grid-area: 1 / 1;
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.6;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity $duration-base $ease-out,
+      rotate $duration-base $ease-out,
+      scale $duration-base $ease-out;
+  }
 }
 
-:global(:root:not([data-theme='light'])) .sun {
-  display: block;
-}
-
+:global(:root:not([data-theme='light'])) .sun,
 :global(:root[data-theme='light']) .moon {
-  display: block;
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
 }

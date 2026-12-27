@@ -16,3 +16,11 @@
     initial-value: transparent;
   }
 }
+
+@each $name in $theme-colours {
+  @property --color-#{$name} {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+}

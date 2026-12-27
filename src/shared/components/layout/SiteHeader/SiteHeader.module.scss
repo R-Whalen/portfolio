@@ -13,8 +13,8 @@
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      background-color $duration-slow $ease-out,
-      border-color $duration-slow $ease-out;
+      background-color $duration-lantern $ease-out,
+      border-color $duration-lantern $ease-out;
   }
 }
 
@@ -87,6 +87,6 @@
   fill: var(--lantern-glass);
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: fill $duration-slow $ease-out;
+    transition: fill $duration-lantern $ease-out;
   }
 }
