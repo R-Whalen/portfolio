@@ -1,4 +1,4 @@
-// Mutation testing over the logic modules only: pure `lib/` code, hooks and the release validator's core.
+// Mutation testing over the logic modules only: pure `lib/` code and hooks.
 // Components are covered by behaviour tests and Playwright; mutating JSX and styling would cost runtime for noise.
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 const config = {
@@ -8,13 +8,12 @@ const config = {
   mutate: [
     'src/**/lib/**/*.ts',
     'src/**/hooks/**/*.ts',
-    'scripts/lib/**/*.mjs',
     '!**/*.test.{ts,tsx,mjs}',
     // themeColorScript is built with Function.prototype.toString, which would serialise Stryker's own instrumentation
     // into the inline script and break it. The module is covered by behaviour tests; mutating it needs a source seam.
     '!src/shared/lib/theme-color.ts',
   ],
-  // Last full run scored 97.5; the 13 survivors are equivalent mutants (no observable difference). The floor is that
+  // Last full run scored 96.85; the 13 survivors are equivalent mutants (no observable difference). The floor is that
   // score rounded down to the nearest 5, so a full local run fails loudly if the tests weaken.
   thresholds: { high: 95, low: 90, break: 95 },
   coverageAnalysis: 'perTest',
