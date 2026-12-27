@@ -4,10 +4,10 @@ export type Theme = 'light' | 'dark'
 
 export const STORAGE_KEY = 'theme'
 
-// While this class is on <html> (fallback path only), colour, fill, stroke and opacity glide.
-// The postcard scene is excluded and animates itself (--scene-dusk in Scene.module.scss).
+// While this class is on <html>, the --color-* tokens transition (base/_utilities.scss). The postcard scene
+// animates itself (--scene-dusk in Scene.module.scss).
 const FADE_CLASS = 'theme-fade'
-const FADE_MS = 600
+const FADE_MS = 1050
 
 export function readStoredTheme(): Theme | null {
   try {
@@ -45,11 +45,6 @@ export function applyTheme(theme: Theme) {
   if (theme === getCurrentTheme()) return
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (reduced) return paint(theme)
-
-  if (typeof document.startViewTransition === 'function') {
-    document.startViewTransition(() => paint(theme))
-    return
-  }
 
   const root = document.documentElement
   root.classList.add(FADE_CLASS)

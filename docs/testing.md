@@ -13,7 +13,7 @@ A test is worth writing when the confidence it adds is greater than what it cost
 In this repo:
 - Pure logic gets a small unit test. A table (`it.each`) covers its branches in milliseconds.
 - Component behaviour gets a component test (Testing Library in jsdom).
-- Only what jsdom cannot do goes to Playwright: real layout, popovers, view transitions, the pre-hydration theme script, real HTTP headers, axe.
+- Only what jsdom cannot do goes to Playwright: real layout, popovers, the pre-hydration theme script, real HTTP headers, axe.
 - A behaviour is proven once, at the cheapest layer that can prove it. A browser test does not repeat what a unit test already shows.
 
 ### 2. Test behaviour through the public interface
@@ -69,7 +69,7 @@ Google's order of preference is real implementations, then fakes, then stubs and
 
 In this repo:
 - Render real components with their real children and real hooks.
-- Fake only what jsdom or the test environment lacks, or what is non-deterministic: `matchMedia`, `IntersectionObserver`, `PerformanceObserver`, popover, view transitions, `fetch`, timers, `web-vitals`. The shared fakes live in `src/test/browser-mocks.ts` and give the test a handle to drive the browser (fire a media-query change, trigger an intersection).
+- Fake only what jsdom or the test environment lacks, or what is non-deterministic: `matchMedia`, `IntersectionObserver`, `PerformanceObserver`, popover, view transitions (to prove the code never calls them), `fetch`, timers, `web-vitals`. The shared fakes live in `src/test/browser-mocks.ts` and give the test a handle to drive the browser (fire a media-query change, trigger an intersection).
 - `vi.mock` of the project's own modules is a smell. Prefer passing a dependency in, as `structuredDataJson(data)` does.
 
 ### 8. One behaviour per test, named for that behaviour
@@ -164,6 +164,7 @@ The tests do not change. If a behaviour-preserving refactor needs a test edit, f
 - **Animations.** jsdom has no `AnimationEvent`. React listens for `webkitAnimationEnd` there, so fire that.
 - **Async server components.** Vitest can't render them. Test their pure parts in `lib/`; Playwright covers the rendered result.
 - **Playwright.** The server runs on port 3100 (`next build && next start -p 3100`), so it never collides with a dev server on 3000. Use role locators and web-first assertions, emulate `colorScheme` and `reducedMotion` rather than poking styles, and test phone sizes at real toolbar heights (390×664 as well as 390×844), not just the DevTools presets.
+- **WebKit.** Playwright runs Chromium (desktop and phone projects) plus a `webkit` project (iPhone 15 profile at 390×664) that runs only tests tagged `@webkit`. Tag a test that way only when the behaviour is engine-specific and Chromium cannot reproduce it, such as the theme-change animation. First run: `npx playwright install chromium webkit`. Animation tests sample `requestAnimationFrame` inside the page and assert on the frames; they never sleep.
 - **Scene plates.** The plates are generated. Never edit them by hand. `npm run test:scene` fails if the committed plates and the builder disagree.
 
 ## CI

@@ -72,8 +72,8 @@
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      border-color $duration-fast $ease-out,
-      color $duration-fast $ease-out;
+      border-color $duration-hover $ease-out,
+      color $duration-hover $ease-out;
   }
 }
 

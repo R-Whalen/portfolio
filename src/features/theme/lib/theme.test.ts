@@ -72,22 +72,25 @@ describe('applyTheme', () => {
     applyTheme('light')
     expect(root.getAttribute('data-theme')).toBe('light')
     expect(transition.startViewTransition).not.toHaveBeenCalled()
+    expect(root.classList.contains('theme-fade')).toBe(false)
     expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#f3f7f2')
   })
 
-  it('wraps the change in a view transition when the browser has them', () => {
+  it('never uses a view transition, even when the browser has them, and paints synchronously', () => {
     const transition = mockViewTransition()
     applyTheme('light')
-    expect(transition.startViewTransition).toHaveBeenCalledOnce()
+    expect(transition.startViewTransition).not.toHaveBeenCalled()
     expect(root.getAttribute('data-theme')).toBe('light')
+    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#f3f7f2')
+    expect(root.classList.contains('theme-fade')).toBe(true)
   })
 
-  it('falls back to a timed fade class without view transitions', () => {
+  it('fades with a timed class on <html>, removed 1050ms after the change', () => {
     vi.useFakeTimers()
     applyTheme('light')
     expect(root.getAttribute('data-theme')).toBe('light')
     expect(root.classList.contains('theme-fade')).toBe(true)
-    vi.advanceTimersByTime(599)
+    vi.advanceTimersByTime(1049)
     expect(root.classList.contains('theme-fade')).toBe(true)
     vi.advanceTimersByTime(1)
     expect(root.classList.contains('theme-fade')).toBe(false)
@@ -98,10 +101,12 @@ describe('applyTheme', () => {
     applyTheme('light')
     vi.advanceTimersByTime(300)
     applyTheme('dark')
-    vi.advanceTimersByTime(300)
+    expect(root.getAttribute('data-theme')).toBe('dark')
+    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#141527')
+    vi.advanceTimersByTime(1049)
     expect(root.classList.contains('theme-fade')).toBe(true)
 
-    vi.advanceTimersByTime(300)
+    vi.advanceTimersByTime(1)
     expect(root.classList.contains('theme-fade')).toBe(false)
   })
 })
