@@ -4,6 +4,26 @@ This is how tests are written, reviewed and run in this repository. Every rule b
 
 The owner's brief, which the rules serve: **decent coverage, but quality first. Do more with less, weigh each test's worth against its runtime, and run all of it in CI.**
 
+## Testing profile
+
+What the `spec-driven-testing` plugin needs to know about this repository. Where this file and the plugin differ, this file wins.
+
+| Purpose | Command |
+|---|---|
+| Unit and component tests | `npm test` |
+| Coverage, fails below the floor | `npm run test:coverage` |
+| Scene plates | `npm run test:scene` |
+| End to end, on a production build | `npm run test:e2e` |
+| Mutation, one file | `npm run test:mutation -- --mutate src/features/postcard/lib/tilt.ts` |
+| Mutation, full | `npm run test:mutation` |
+
+- **Mutation tool:** Stryker, limited to `lib/`, `hooks/` and `scripts/lib/`. Scope, exclusions and the floor are in `stryker.config.mjs`. The floor is for full runs: one file can fall below it when its only survivors are equivalent, so judge a single-file run by its survivors. Mutate components and Playwright flows by hand.
+- **Files the oracle owns:** `*.test.ts`, `*.test.tsx`, `*.test.mjs`, `e2e/**`, `src/test/**` and `scripts/scene/test_*.py`. It edits `vitest.config.mts` and `playwright.config.ts` only when the brief asks.
+- **Shared fakes:** `src/test/browser-mocks.ts`.
+- **Layers:** see [Layers in this repo](#layers-in-this-repo).
+- **What gets its own test:** a file with behaviour or a contract, such as logic, interaction, ARIA state, a data attribute the CSS reads, a link built from config, or copy the ticket specifies. A component with no contract of its own is covered through its parent.
+- **When a coverage floor fails** because of a file with no behaviour or contract, the oracle reports it as deliberately untested with two options: exclude it in `vitest.config.mts` with a comment saying where it is covered, or have the product owner accept the lower figure.
+
 ## Principles
 
 ### 1. Buy the most confidence per second of runtime
@@ -93,7 +113,7 @@ In this repo there are two roles. On a solo change the same session can play bot
 | May not | Edit or delete a test to make it pass | Change production code (except to add a seam it needs, agreed with the implementer) |
 | When they disagree | Raises it with the product owner | Raises it with the product owner |
 
-In multi-agent work the oracle is a separate subagent (`test-oracle`, which uses the `testing-oracle` skill), dispatched before or alongside the implementer. See [Workflow](#workflow).
+In multi-agent work the oracle is a separate subagent (`spec-driven-testing:test-oracle`, from the `spec-driven-testing` plugin), dispatched before or alongside the implementer. See [Workflow](#workflow).
 
 ### 10. If it matters, test it, and test every bug fix first
 
