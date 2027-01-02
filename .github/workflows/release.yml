@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    uses: R-Whalen/github-workflows/.github/workflows/publish-release.yml@v1
+    uses: R-Whalen/github-workflows/.github/workflows/publish-release.yml@1a785c5acd82251300d81106dea6c9990cae3a9d # v1.0.1
     with:
       exempt-paths: |
         ^release-notes/

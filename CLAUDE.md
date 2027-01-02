@@ -113,7 +113,7 @@ Version lives in `package.json` (SemVer). Tags are `v<version>`.
 - Use the `versioned-releases` skill (`r-whalen` marketplace) to choose the bump and write the note.
 - When the version changes (and `package-lock.json` to match: `npm install --package-lock-only`), add `release-notes/v<version>.md` with the heading `# Release v<version>` and the sections Summary, Added, Changed, Fixed, Impact.
 - Ticket PRs into a `release/*` or `hotfix/*` branch share that release's version; only the PR from that branch into `master` must bump the version over `master`.
-- The release rules live in the shared `R-Whalen/github-workflows` repository, pinned to `@v1`, and run in CI only. `.github/workflows/release-validate.yml` checks PRs into `master`, `release/**` and `hotfix/**`, and runs `npm audit --omit=dev --audit-level=high`. `release.yml` tags and creates the GitHub Release on push to `master`. Never create tags or Releases by hand. Never use `npm audit fix --force`.
+- The release rules live in the shared `R-Whalen/github-workflows` repository, pinned to a commit, and run in CI only. `ci.yml` and the audit use its set-up actions too. Dependabot updates the pins. `.github/workflows/release-validate.yml` checks PRs into `master`, `release/**` and `hotfix/**`, and runs `npm audit --omit=dev --audit-level=high`. `release.yml` tags and creates the GitHub Release on push to `master`. Never create tags or Releases by hand. Never use `npm audit fix --force`.
 
 ## Bulk work
 
