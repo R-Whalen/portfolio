@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    uses: R-Whalen/github-workflows/.github/workflows/validate-release.yml@v1
+    uses: R-Whalen/github-workflows/.github/workflows/validate-release.yml@1a785c5acd82251300d81106dea6c9990cae3a9d # v1.0.1
     with:
       exempt-paths: |
         ^release-notes/
@@ -23,9 +23,10 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .nvmrc
-      - name: Audit runtime dependencies
-        run: npm audit --omit=dev --audit-level=high
+          persist-credentials: false
+      - uses: R-Whalen/github-workflows/actions/setup-node-project@1a785c5acd82251300d81106dea6c9990cae3a9d # v1.0.1
+        with:
+          install: 'false'
+      - uses: R-Whalen/github-workflows/actions/audit-npm@1a785c5acd82251300d81106dea6c9990cae3a9d # v1.0.1
